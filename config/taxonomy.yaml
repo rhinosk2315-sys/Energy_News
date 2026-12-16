@@ -64,7 +64,12 @@ sectors:
         keywords: [hydro, hydropower, hydroelectric*, pumped storage, pumped hydro, run-of-river, dam]
       - id: nuclear
         name: Nuclear
-        keywords: [nuclear, reactor*, small modular reactor*, smr, smrs, advanced reactor*, fusion energy, fusion power, nrc, nuclear regulatory commission, nuclear fuel, enrichment, haleu]
+        keywords: [nuclear, reactor*, small modular reactor*, smr, smrs, advanced reactor*, fusion energy, fusion power, nrc, nuclear regulatory commission, nuclear fuel, uranium enrichment, enrichment plant*, enrichment facilit*, enrichment capacit*, enrichment service*, enrichment technolog*, enrichment cascade*, enrichment centrifuge*, centrifuge enrichment, laser enrichment, fuel enrichment, enrichment contract*, enrichment deal*, enrichment agreement*, enrichment project*, haleu]
+        # Bare "enrichment" is ambiguous (school/learning enrichment, data enrichment; e.g. "Cadence Education
+        # Expands Enrichment Choices for Families"). It counts only with nuclear/fuel-cycle context and no education words.
+        weak_keywords: [enrichment]
+        weak_context: [nuclear, uranium, reactor*, smr, smrs, haleu, centrifuge*, isotope*, fuel cycle, fuel fabrication, nuclear fuel, enrichment plant, enrichment facilit, orano, centrus, urenco, westinghouse, tvel, rosatom, swu, cascade]
+        weak_veto: [preschool*, school*, student*, teacher*, curricul*, classroom*, education*, families, family, children, kids, learning, tutoring, admission*, enrollment, class, classes, course*, data enrichment, personal enrichment, spiritual, self-improvement, coaching, mentorship]
         exclude: [nuclear weapon*, nuclear warhead*, nuclear medicine, nuclear magnetic, nuclear posture, nuclear buildup, nuclear build-up, nuclear arsenal, nuclear triad, nuclear doctrine, nuclear deterrent*, nuclear test*, nuclear threat*, nuclear-armed, nuclear armed, nuclear warhead, nuclear verdict*, nuclear option, nuclear family, denucleari*, nuclear submarine*, nuclear missile*, nuclear war, nuclear strike*, nuclear attack*]
       - id: storage
         name: Energy Storage & Grid

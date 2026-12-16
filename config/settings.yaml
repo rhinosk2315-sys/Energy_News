@@ -77,6 +77,18 @@ exclude_patterns:
   - "great place to work"
   - "most admired"
   - "\\bnamed (?:one of|to (?:the )?(?:\\w+ ){0,4}list)"
+  # product awards, "Top Product" honors and similar recognition PR
+  - "\\baward[- ]winning\\b"
+  - "\\bnamed (?:a |an |the )?(?:(?:19|20)\\d{2} )?(?:top|best)\\b"
+  - "\\bnamed (?:a |an |the )?(?:(?:19|20)\\d{2} )?(?:winner|finalist|honoree|recipient)\\b"
+  - "\\b(?:top|best) products?\\b"
+  - "\\bproduct of the year\\b"
+  - "\\bbest of (?:show|the year|(?:19|20)\\d{2})\\b"
+  - "\\b(?:wins?|won|earns?|earned|receives?|received|gets?|got|nabs?|nabbed|picks? up|picked up|takes? home|took home|captures?|captured|honou?red|recogni[sz]ed|selected|chosen|crowned)\\b.{0,80}\\b(?:top (?:prize|product|honou?r|award)|grand prize|prizes?|accolades?|honou?rs?|recognition|winner|finalist|honoree|shortlist(?:ed)?|medals?|rewards?)\\b"
+  - "\\b(?:winner|finalist|honoree|recipient)\\b.{0,60}\\b(?:awards?|prizes?|honou?rs?|recognition|product of the year|top products?|best of)\\b"
+  - "\\b(?:named|honou?red|recogni[sz]ed|selected|crowned|voted|rated|ranked)\\b.{0,50}\\b(?:as\\s+)?(?:a\\s+|an\\s+|the\\s+)?(?:[\\w&.'-]+\\s+){0,4}of the year\\b"
+  - "\\b(?:honou?red|recogni[sz]ed|named|selected|crowned|voted)\\b.{0,40}\\bas\\s+(?:a\\s+|an\\s+|the\\s+)?(?:top|best)\\b"
+  - "\\b(?:product|company|project|deal|ceo|cfo|utility|supplier|vendor|partner|brand|employer|workplace|innovation|technology|executive|leader|contractor|installer|distributor|manufacturer|startup|plant|facility|initiative|program|partnership|transaction|financing|person) of the year\\b"
   # consumer, holiday and community PR
   - "holiday (?:savings|sale|deals|gift|meal|safety|lights)"
   - "this holiday season"
@@ -90,14 +102,27 @@ exclude_patterns:
   - "\\btips (?:for|to)\\b"
   - "food (?:drive|bank)"
   - "toy drive"
-  - "\\bdonat(?:es|ed|ion)\\b"
+  - "\\bdonat(?:e|es|ed|ing|ion|ions|or|ors)\\b"
   - "scholarship"
   - "\\bvolunteer"
-  - "\\bcharit(?:y|able)\\b"
+  - "\\bcharit\\w*\\b"
   - "fundrais"
   - "opens \\d[\\d,]*(?:st|nd|rd|th) (?:store|location|restaurant)"
   - "grand opening"
   - "ribbon[- ]cutting"
+  # food, restaurant, menu and convenience-store food promotions (not energy business news)
+  - "\\b(?:burritos?|tacos?|pizzas?|burgers?|sandwiches?|donuts?|doughnuts?|bagels?|bakery|restaurants?|foodservice|food service|menus?|chefs?|cuisine|eater(?:y|ies)|diners?|coffee|snacks?|beverages?|breakfast|lunch|dinner)\\b"
+  - "\\bfood (?:items?|offerings?|menus?|programs?|lineup|line-up|innovation|launch\\w*|products?|service|services|brands?|chains?|retail)\\b"
+  # foundation grants, charitable giving, community support and other non-business PR
+  - "\\bfoundation(?:'s)?\\s+(?:(?:has|have|had|is|are|was|were|recently|today|also|again|now|officially|newly)\\s+){0,2}(?:awards?|awarded|grants?|granted|donates?|donated|gifts?|contributes?|contributed|gives?|gave|commits?|committed|pledges?|pledged)\\b"
+  - "\\bfoundation\\b.{0,30}\\b(?:announces?|announced|opens?|accepting)\\b.{0,40}\\b(?:grants?|donations?|applications?|scholarships?)\\b"
+  - "\\b(?:charitable|community|family|corporate|company|energy|private)\\s+foundation\\b"
+  - "\\b(?:awards?|awarded|grants?|granted|donates?|donated|contributes?|contributed|gives?|gave|gifts?|pledges?|pledged)\\s+\\$[\\d,.]+\\s*(?:million|billion|thousand|[km])?\\b.{0,60}\\b(?:to\\s+(?:support|help|provide|fund|assist|benefit)|in support of)\\b.{0,100}\\b(?:charit\\w*|non-?profits?|communit(?:y|ies)|health\\w*|health\\s*care|medical|hospitals?|education(?:al)?|schools?|students?|children|families|veterans?|hunger|food|housing|homeless\\w*|relief|disaster|emergency|safety|wellness|youth|seniors?|librar\\w*|parks?|arts?|culture|sports?|scholarships?|workforce|training|underserved|low-income)\\b"
+  - "\\bcommunity\\s+(?:support|grants?|awards?|giving|outreach|service|investment|impact|engagement|relations|events?|donations?|contributions?|initiatives?|programs?|assistance|relief)\\b"
+  - "\\b(?:philanthrop\\w*|(?:giv(?:e|es|ing)|gave) back|corporate social responsibility|social impact initiative|day of service|days of service)\\b"
+  - "\\b(?:sponsors?|sponsoring|sponsorships?)\\b.{0,60}\\b(?:local|community|youth|school|students?|charity|charitable|non-?profit|event|festival|gala|parade|fair|team|club|drive|walk|run|race|tournament)\\b"
+  - "\\b(?:blood|coat|clothing|school[- ]supply|backpack|book|pet food|winter coat) drives?\\b"
+  - "\\b(?:united way|habitat for humanity|red cross|salvation army|make-a-wish|special olympics|junior achievement|boys (?:&|and) girls clubs?|big brothers big sisters|feeding america|meals on wheels|toys for tots|angel tree|adopt-a-family|adopt a family|wreaths across america)\\b"
   # sports / streaming spam pages (e.g. "[[CBS^Sports]] Team A vs Team B Live Broadcast")
   - "\\[\\["
   - "live broadcast"
@@ -121,6 +146,9 @@ exclude_patterns:
   - "\\boncology\\b"
   - "biopharma"
   - "media advisory: (?:homelessness|housing)"
+  # "enrichment" outside nuclear/fuel-cycle context (schools, learning, data, etc.)
+  - "\\benrichment\\b.{0,80}\\b(?:preschools?|schools?|students?|teachers?|curricul(?:um|a)|classrooms?|education(?:al)?|families|children|kids|learning|tutoring|admissions?|enrollment|classes|courses?)\\b"
+  - "\\b(?:preschools?|schools?|students?|teachers?|curricul(?:um|a)|classrooms?|education(?:al)?|families|children|kids|learning|tutoring|admissions?|enrollment|classes|courses?)\\b.{0,80}\\benrichment\\b"
 
 # Self-learning company watchlist (data/learned_companies.json on the data branch).
 # Companies named as "Name (EXCHANGE: TICKER)" in energy press releases are remembered, and later
