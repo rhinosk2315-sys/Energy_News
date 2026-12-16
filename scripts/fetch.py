@@ -233,6 +233,29 @@ def tickers(text: str):
 
 
 
+# A corporate release headline: an announcement verb or a company-style name.
+RELEASE_VERB_RE = re.compile(
+    r"\b(?:announces?|announced|reports?|declares?|completes?|closes?|prices?|launches?|appoints?|names?|"
+    r"to (?:acquire|be acquired|host|participate|present|divest|sell|buy)|acquires?|enters? into|signs?|files?|"
+    r"provides?|schedules?|raises?|commences?|expands?|extends?|receives?|secures?|updates?|welcomes?|"
+    r"increases?|approves?|elects?|adopts?|withdraws?|issues?|sets?|plans?)\b", re.I)
+CORP_NAME_RE = re.compile(r"\b(?:Inc\.?|Corp\.?|Corporation|Ltd\.?|LLC|L\.P\.|LP|Partners|Holdings|Company|Co\.|plc|PLC|Trust|Resources|Energy|Petroleum|Midstream)\b")
+
+
+def is_company_news(clf, title: str, summary: str, group: str, tks: list) -> bool:
+    """True for company primary releases and for articles that directly reference a company.
+
+    Direct reference = a watchlist or learned company is named, or a ticker is cited. A wire / IR item
+    counts as a company release when its headline reads like one (announcement verb or a company-style name).
+    """
+    text = f"{title} . {summary}"
+    if tks or clf.named_companies(text):
+        return True
+    if group in ("Press Release Wire", "Company IR"):
+        return bool(RELEASE_VERB_RE.search(title) or CORP_NAME_RE.search(title))
+    return False
+
+
 # ───────────────────────── language filter ─────────────────────────
 # Lightweight check with no extra dependencies: counts common English words
 # against common words of other Latin-script languages, and rejects text that
@@ -443,10 +466,71 @@ def fetch_html(src: dict, settings: dict):
     return out
 
 
+TT_DATE_RE = re.compile(r"(\d{1,2})/(\d{1,2})\s*-\s*(\d{1,2}):(\d{2})\s*([AaPp][Mm])")
+TT_ANCHOR_RE = re.compile(r"""<a\b[^>]*?href\s*=\s*(["'])(.*?)\1[^>]*>(.*?)</a>""", re.I | re.S)
+TT_MD_RE = re.compile(r"\[([^\]]+)\]\((https?://[^)\s]+)\)")
+TT_WRITE_RE = re.compile(r"document\.write\('((?:[^'\\]|\\.)*)'\)", re.S)
+
+
+def parse_tickertech(js: str, tz_name: str = "America/New_York"):
+    """Read a TickerTech headline script (`document.write('...')` lines holding a date and a link per story).
+
+    The date shows month/day/time only, so the year comes from the story id in the link
+    (e.g. story=202612bwire14019556r1.xml -> 2026). Headline links are pointed at the RBC site.
+    """
+    from zoneinfo import ZoneInfo
+    # join the document.write fragments back into the page text
+    parts = TT_WRITE_RE.findall(js)
+    text = "".join(parts) if parts else js
+    text = text.replace("\\'", "'").replace("\\n", "\n").replace("\\;", ";")
+    # find every dated entry: a date followed by the next link
+    out, seen = [], set()
+    dates = [(m.start(), m) for m in TT_DATE_RE.finditer(text)]
+    links = [(m.start(), m.group(2), m.group(3)) for m in TT_ANCHOR_RE.finditer(text)]
+    if not links:
+        links = [(m.start(), m.group(2), m.group(1)) for m in TT_MD_RE.finditer(text)]
+    for pos, href, label in links:
+        title = clean_text(re.sub(r"<[^>]+>", " ", label))
+        if not title or "story=" not in href:
+            continue
+        href = htmllib.unescape(href)
+        url = re.sub(r"^https?://(?:www\.)?tickertech\.com/rb/cgi/News\.aspx",
+                     "https://www.rbcrichardsonbarr.com/IndustryResearch/News.aspx", href)
+        if url in seen:
+            continue
+        seen.add(url)
+        prev = [m for st, m in dates if st < pos]
+        d = None
+        if prev:
+            mo, dy, hh, mm, ap = prev[-1].groups()
+            ym = re.search(r"story=(20\d{2})(0[1-9]|1[0-2])", href)
+            year = int(ym.group(1)) if ym else dt.datetime.now(dt.timezone.utc).year
+            h = int(hh) % 12 + (12 if ap.lower() == "pm" else 0)
+            try:
+                d = dt.datetime(year, int(mo), int(dy), h, int(mm), tzinfo=ZoneInfo(tz_name)).astimezone(dt.timezone.utc)
+            except ValueError:
+                d = None
+        out.append({"title": title, "url": url, "summary": "", "published": d, "publisher": "RBC Richardson Barr"})
+    return out
+
+
+def fetch_tickertech(src: dict, settings: dict):
+    raw = http_get(src["url"], settings.get("request_timeout", 25))
+    items = parse_tickertech(raw.decode("utf-8", "replace"), src.get("timezone", "America/New_York"))
+    if not items:
+        raise ValueError("no headlines found (feed layout may have changed or access was denied)")
+    return items
+
+
 def fetch_source(src: dict, settings: dict):
     t0 = time.time()
     try:
-        items = fetch_html(src, settings) if src["type"] == "html" else fetch_feed(src, settings)
+        if src["type"] == "html":
+            items = fetch_html(src, settings)
+        elif src["type"] == "tickertech":
+            items = fetch_tickertech(src, settings)
+        else:
+            items = fetch_feed(src, settings)
         return src, items, None, int((time.time() - t0) * 1000)
     except Exception as ex:  # one bad feed must never stop the run
         return src, [], f"{type(ex).__name__}: {str(ex)[:200]}", int((time.time() - t0) * 1000)
@@ -592,8 +676,9 @@ def main() -> int:
                     continue
                 ds = src.get("default_sector") or "transition/general"
                 subs, sectors = [ds], [ds.split("/")[0]]
-            c.update(sectors=sectors, subsectors=subs, topics=topics, subtopics=subtopics,
-                     tickers=tickers(c["title"] + " " + c.get("summary", "")))
+            tks = tickers(c["title"] + " " + c.get("summary", ""))
+            c.update(sectors=sectors, subsectors=subs, topics=topics, subtopics=subtopics, tickers=tks,
+                     company=is_company_news(clf, c["title"], c.get("summary", ""), src.get("group", c.get("group", "")), tks))
             if via_learned:
                 c["learned"] = True
             else:
