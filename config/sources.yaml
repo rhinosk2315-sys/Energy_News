@@ -1235,6 +1235,7 @@ sources:
     url: "https://www.tickertech.com/rb/cgi/?js=on&head=1&numheadlines=100&notitle=1&tablewidth=500&a=news&ticker=XOM%2cCVX%2cSHEL%2cBP%2cCOP%2cEOG%2cFANG%2cOXY%2cDVN%2cEQT%2cEXE%2cPR%2cOVV%2cAPA%2cRRC%2cAR%2cCHRD%2cSM%2cMGY%2cMTDR%2cCNX%2cMUR%2cCRGY%2cCRC%2cCRK%2cGPOR%2cTALO%2cNOG%2cMNR%2cBKV%2cINR%2cDEC%2cHPK%2cKOS%2cREPX%2cTBN%2cTXO%2cGRNT%2cVTS%2cWTI%2cSD%2cFTW%2cREI%2cPED%2cEPM%2cAMPY%2cEP%2cSOC%2cBATL%2cPROP%2cTPL%2cVNOM%2cLB%2cBSM%2cEROK%2cPBT%2cKRP%2cDMLP%2cWHK%2cANTERO%2cRBEXTRA&i=&start=0&title=&s=&h=&t=&action=News.aspx"
     timezone: America/New_York
     default_sector: oil_gas/upstream
+    company_feed: true    # every item is about one of the listed company tickers, so it counts as company news
     weak_link: true    # RBC is a pointer page: the original wire/Google News copy wins when both exist
     require_match: false
     interval_minutes: 30
