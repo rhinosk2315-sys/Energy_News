@@ -61,6 +61,9 @@ exclude_patterns:
   - "law firm"
   - "\\b(?:rosen|pomerantz|levi & korsinsky|bragar eagel|kessler topaz|glancy prongay|faruqi|bronstein|robbins geller|kaplan fox|schall law|gainey mckenna|gross law|johnson fistel|halper sadeh|sbs law|portnoy law|block & leviton|hagens berman|bernstein liebhard|kirby mcinerney|howard g\\. smith|frank r\\. cruz|monteverde|ademi|edelson lechtzin|bleichmar fonti)\\b"
   # more shareholder-litigation wording and firms (Robbins LLP, DJS Law Group, "Sued for Securities Law Violations"...)
+  - "(?:share|stock)holders?'? (?:notice|alert|reminder)"
+  - "investors? (?:notice|alert|reminder)"
+  - "important (?:shareholder|investor|stockholder) (?:notice|deadline|information)"
   - "securities class\\b"
   - "class action"
   - "securities law violations"
