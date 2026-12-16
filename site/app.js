@@ -6,8 +6,8 @@
   const slug = s => String(s).toLowerCase().replace(/&/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const PAGE = 150;
 
-  let DATA = null, STATUS = null, ITEMS = [], NAMES = {}, filtered = [], shown = 0;
-  const state = { q: "", d: "7d", from: "", to: "", sec: new Set(), top: new Set(), src: new Set() };
+  let DATA = null, STATUS = null, ITEMS = [], NAMES = {}, filtered = [], shown = 0, HAS_CO = false;
+  const state = { q: "", d: "7d", from: "", to: "", co: "", sec: new Set(), top: new Set(), src: new Set() };
 
   // ───────── state <-> URL hash ─────────
   function readHash() {
@@ -15,12 +15,14 @@
     state.q = h.get("q") || "";
     state.d = h.get("d") || "7d";
     state.from = h.get("from") || ""; state.to = h.get("to") || "";
+    state.co = h.get("co") === "1" ? "1" : "";
     for (const k of ["sec", "top", "src"]) state[k] = new Set((h.get(k) || "").split(",").filter(Boolean));
   }
   function writeHash() {
     const h = new URLSearchParams();
     if (state.q) h.set("q", state.q);
     if (state.d !== "7d") h.set("d", state.d);
+    if (state.co) h.set("co", "1");
     if (state.d === "custom") { if (state.from) h.set("from", state.from); if (state.to) h.set("to", state.to); }
     for (const k of ["sec", "top", "src"]) if (state[k].size) h.set(k, [...state[k]].join(","));
     const s = h.toString();
@@ -61,6 +63,8 @@
     NAMES = {};
     for (const s of DATA.taxonomy.sectors) { NAMES[s.id] = s.name; for (const u of s.subsectors) NAMES[u.id] = u.name; }
     for (const t of DATA.taxonomy.topics) { NAMES[t.id] = t.name; for (const u of t.subtopics) NAMES[u.id] = u.name; }
+    HAS_CO = DATA.items.some(it => "company" in it);
+    $("#scopeSeg").hidden = !HAS_CO;
     ITEMS = DATA.items.map(it => {
       const tagIds = [...it.sectors, ...it.subsectors, ...it.topics, ...it.subtopics];
       const tags = new Set();
@@ -115,7 +119,8 @@
   };
   function base() {
     const [f, t] = dateRange(); const toks = parseQuery(state.q);
-    return ITEMS.filter(it => it._t >= f && it._t <= t && toks.every(k => matchToken(it, k) !== k.neg));
+    const coOnly = state.co && HAS_CO;   // company news only (needs the "company" flag from the data file)
+    return ITEMS.filter(it => it._t >= f && it._t <= t && (!coOnly || it.company) && toks.every(k => matchToken(it, k) !== k.neg));
   }
 
   // ───────── rendering ─────────
@@ -220,6 +225,7 @@
   }
   function syncControls() {
     for (const b of $("#dateSeg").children) b.classList.toggle("on", b.dataset.d === state.d);
+    for (const b of $("#scopeSeg").children) b.classList.toggle("on", (b.dataset.co || "") === state.co);
     const one = state.top.size === 1 ? [...state.top][0] : (state.top.size ? null : "");
     for (const b of $("#topicSeg").children) b.classList.toggle("on", b.dataset.t === one);
     $("#customDates").hidden = state.d !== "custom";
@@ -254,6 +260,7 @@
   function update(reset = true) { writeHash(); render(reset); }
   let qTimer;
   $("#q").addEventListener("input", e => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = e.target.value.trim(); update(); }, 180); });
+  $("#scopeSeg").addEventListener("click", e => { const c = e.target.dataset.co; if (c == null) return; state.co = c; update(); });
   $("#dateSeg").addEventListener("click", e => { const d = e.target.dataset.d; if (!d) return; state.d = d; update(); });
   $("#topicSeg").addEventListener("click", e => { const t = e.target.dataset.t; if (t == null) return; state.top = new Set(t ? [t] : []); update(); });
   $("#dFrom").addEventListener("change", e => { state.from = e.target.value; update(); });
