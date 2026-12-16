@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+from urllib.parse import urljoin
 import html as htmllib
 import json
 import os
@@ -493,7 +494,7 @@ def parse_tickertech(js: str, tz_name: str = "America/New_York"):
         title = clean_text(re.sub(r"<[^>]+>", " ", label))
         if not title or "story=" not in href:
             continue
-        href = htmllib.unescape(href)
+        href = urljoin("https://www.tickertech.com/rb/cgi/", htmllib.unescape(href))
         url = re.sub(r"^https?://(?:www\.)?tickertech\.com/rb/cgi/News\.aspx",
                      "https://www.rbcrichardsonbarr.com/IndustryResearch/News.aspx", href)
         if url in seen:
@@ -619,6 +620,9 @@ def main() -> int:
 
     # Build candidate list: existing items first (keep first_seen), then fresh ones.
     candidates = [dict(it, _fresh=False) for it in old_items]
+    for c in candidates:   # stored RBC links that were saved as relative addresses
+        if str(c.get("url", "")).startswith("News.aspx"):
+            c["url"] = "https://www.rbcrichardsonbarr.com/IndustryResearch/" + c["url"]
     status = []
     for src, items, err, ms in results:
         for it in items:
@@ -704,8 +708,13 @@ def main() -> int:
                 learnable.append((c, subs[0], not via_rules))   # weak evidence when no specific rule matched
             if existing:
                 existing["first_seen"] = min(existing["first_seen"], c["first_seen"])
-                if (src.get("type") != "google_news"
-                        and src_by_id.get(existing["source"], {}).get("type") == "google_news"):
+                old_src = src_by_id.get(existing["source"], {})
+                better = (src.get("type") != "google_news" and old_src.get("type") == "google_news")
+                if src.get("weak_link"):
+                    better = False        # e.g. RBC: a pointer page, never replaces the original release
+                elif old_src.get("weak_link"):
+                    better = True         # any real copy of the release beats the RBC pointer
+                if better:
                     keep = {k: existing[k] for k in ("first_seen",)}
                     existing.update({k: v for k, v in c.items() if k != "first_seen"}, **keep)
                 if c["_fresh"] and c["source"] in counts:
