@@ -561,6 +561,17 @@ def main() -> int:
     src_by_id = {s["id"]: s for s in sources}
     companies = load_yaml("companies.yaml") if (CONFIG / "companies.yaml").exists() else {}
     excl = re.compile("|".join(settings.get("exclude_patterns") or ["$^"]), re.I)
+    # Publishers to drop everywhere, including headlines already stored (matched on the publisher name).
+    block_pubs = [str(x).lower() for x in (settings.get("exclude_publishers") or [])]
+    pub_blocked = lambda name: any(b in (name or "").lower() for b in block_pubs)
+    # Publishers kept only for headlines matching a pattern, e.g. Motley Fool -> earnings call transcripts.
+    limit_pubs = [(str(k).lower(), re.compile("|".join(v if isinstance(v, list) else [v]), re.I))
+                  for k, v in (settings.get("limit_publishers") or {}).items()]
+    def pub_blocked(name, title=""):
+        n = (name or "").lower()
+        if any(b in n for b in block_pubs):
+            return True
+        return any(k in n and not rx.search(title) for k, rx in limit_pubs)
     now = utcnow()
     now_iso = iso(now)
     cutoff = now - dt.timedelta(days=settings.get("retention_days", 30))
@@ -648,7 +659,7 @@ def main() -> int:
                 pub = parse_iso(c["published"])
             except Exception:
                 continue
-            if pub < cutoff or excl.search(c["title"]):
+            if pub < cutoff or excl.search(c["title"]) or pub_blocked(c.get("publisher"), c["title"]):
                 continue
             if english_only and not is_english(c["title"] + " " + c.get("summary", "")):
                 continue
