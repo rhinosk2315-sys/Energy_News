@@ -75,4 +75,17 @@ with tempfile.TemporaryDirectory() as tmp:
     cop = items.get("ConocoPhillips Profit Tops Estimates")
     check(bool(cop) and "oil_gas/upstream" in cop["subsectors"] and "earnings" in cop["topics"], "company watchlist keeps company-only headline")
     check("Treasury Yields Climb 25 bp as Dow Slips" not in items, "'bp' / 'shell' lowercase not mistaken for BP / Shell")
+    tt = fetch.parse_tickertech((Path(__file__).parent / "fixtures" / "tickertech.js").read_text())
+    check(len(tt) == 4 and tt[0]["url"].startswith("https://www.rbcrichardsonbarr.com/IndustryResearch/News.aspx"),
+          "TickerTech list parsed, links point at the RBC site")
+    check(tt[0]["published"].isoformat().startswith("2026-12-15T14:00"), "TickerTech date: year from story id, Eastern time -> UTC")
+    check("NYSE's" in tt[1]["title"] and "CO\u2082" in tt[2]["title"], "TickerTech escapes and entities decoded")
+    import yaml as _y
+    _clf = fetch.Classifier(_y.safe_load(open(fetch.CONFIG / "taxonomy.yaml")), _y.safe_load(open(fetch.CONFIG / "companies.yaml")))
+    _co = lambda t, g="News Outlet", tk=(): fetch.is_company_news(_clf, t, "", g, list(tk))
+    check(_co("Kinder Morgan raises dividend", "News Outlet") and _co("Chevron to buy rival, sources say"),
+          "company flag: article naming a watchlist company")
+    check(_co("Acme Resources Inc. Announces Drilling Results", "Press Release Wire"), "company flag: unlisted company's wire release")
+    check(not _co("Crude Gives Back Ground Midweek as Inventories Build"), "company flag: macro headline is not company news")
+    check(not _co("Oil falls as OPEC+ weighs output", "News Outlet") and _co("Oil falls", tk=["NYSE:XOM"]), "company flag: ticker counts, plain macro does not")
     sys.exit(1 if check.failed else 0)
