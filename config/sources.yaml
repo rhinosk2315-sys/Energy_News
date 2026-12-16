@@ -7,6 +7,7 @@
 #   type          rss         – any RSS/Atom feed URL (most company IR pages have one)
 #                 google_news – a Google News search; give `query` (use site:domain.com to pin a publisher)
 #                 html        – a plain web page; give CSS selectors (see the example at the bottom)
+#                 tickertech  – a TickerTech headline script (used by RBC Richardson Barr); give `url`, optional `timezone`
 #   url / query   where to read from
 #   require_match true  = keep only headlines that hit an energy/mining keyword (use for broad feeds)
 #                 false = keep everything (use for feeds that are already energy-only)
@@ -760,22 +761,6 @@ sources:
     url: https://techcrunch.com/feed/
     require_match: true
 
-  # Hacker News: front page + stories with 50+ points (kept only when energy related)
-  - id: hn_frontpage
-    name: Hacker News
-    group: News Outlet
-    type: rss
-    url: https://news.ycombinator.com/rss
-    require_match: true
-
-  - id: hn_popular
-    name: Hacker News
-    group: News Outlet
-    type: rss
-    url: https://hnrss.org/newest?points=50
-    require_match: true
-    enabled: false    # hnrss.org (third-party) times out from GitHub servers; hn_frontpage covers popular stories
-
   # ───────────── More outlets (added Dec 2026) ─────────────
   - id: cnbc_energy
     name: CNBC
@@ -823,13 +808,6 @@ sources:
     group: News Outlet
     type: rss
     url: https://www.economist.com/finance-and-economics/rss.xml
-    require_match: true
-
-  - id: motley_fool
-    name: Motley Fool
-    group: News Outlet
-    type: rss
-    url: http://feeds.fool.com/usmf/foolwatch
     require_match: true
 
   # Google News across ALL publishers (also covers what Google Finance shows, which has no feed).
@@ -1233,6 +1211,20 @@ sources:
     group: News Outlet
     type: rss
     url: https://energynow.com/category/topics-and-technology/mergers-and-acquisitions/feed/
+    require_match: false
+    interval_minutes: 30
+
+  # RBC Richardson Barr (headline + link only). Each tab (Upstream, Midstream, Canadian, Energy Transition)
+  # is a TickerTech headline script with its own ticker list. To add a tab: open it, View Source, find the
+  # line that starts <script language="javascript" src="https://www.tickertech.com/rb/cgi/?js=on..." and
+  # copy that address into a new entry like this one.
+  - id: rbc_upstream
+    name: RBC Richardson Barr
+    group: News Outlet
+    type: tickertech
+    url: "https://www.tickertech.com/rb/cgi/?js=on&head=1&numheadlines=100&notitle=1&tablewidth=500&a=news&ticker=XOM%2cCVX%2cSHEL%2cBP%2cCOP%2cEOG%2cFANG%2cOXY%2cDVN%2cEQT%2cEXE%2cPR%2cOVV%2cAPA%2cRRC%2cAR%2cCHRD%2cSM%2cMGY%2cMTDR%2cCNX%2cMUR%2cCRGY%2cCRC%2cCRK%2cGPOR%2cTALO%2cNOG%2cMNR%2cBKV%2cINR%2cDEC%2cHPK%2cKOS%2cREPX%2cTBN%2cTXO%2cGRNT%2cVTS%2cWTI%2cSD%2cFTW%2cREI%2cPED%2cEPM%2cAMPY%2cEP%2cSOC%2cBATL%2cPROP%2cTPL%2cVNOM%2cLB%2cBSM%2cEROK%2cPBT%2cKRP%2cDMLP%2cWHK%2cANTERO%2cRBEXTRA&i=&start=0&title=&s=&h=&t=&action=News.aspx"
+    timezone: America/New_York
+    default_sector: oil_gas/upstream
     require_match: false
     interval_minutes: 30
 
