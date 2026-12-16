@@ -80,6 +80,8 @@ with tempfile.TemporaryDirectory() as tmp:
           "TickerTech list parsed, links point at the RBC site")
     check(tt[0]["published"].isoformat().startswith("2026-12-15T14:00"), "TickerTech date: year from story id, Eastern time -> UTC")
     check("NYSE's" in tt[1]["title"] and "CO\u2082" in tt[2]["title"], "TickerTech escapes and entities decoded")
+    _rel = fetch.parse_tickertech("document.write('12/16 - 8:00 AM\\n'); document.write('<a href=\"News.aspx?a=news&ticker=a&w=&story=202612bwire16161003r1.xml\">NOG Advances Portfolio</a>');")
+    check(_rel and _rel[0]["url"].startswith("https://www.rbcrichardsonbarr.com/IndustryResearch/News.aspx"), "TickerTech relative links made absolute")
     import yaml as _y
     _clf = fetch.Classifier(_y.safe_load(open(fetch.CONFIG / "taxonomy.yaml")), _y.safe_load(open(fetch.CONFIG / "companies.yaml")))
     _co = lambda t, g="News Outlet", tk=(): fetch.is_company_news(_clf, t, "", g, list(tk))
