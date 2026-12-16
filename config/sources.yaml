@@ -810,6 +810,16 @@ sources:
     url: https://www.economist.com/finance-and-economics/rss.xml
     require_match: true
 
+  # Motley Fool: only its earnings-call transcripts are kept (see limit_publishers in settings.yaml).
+  - id: motley_fool_transcripts
+    name: Motley Fool
+    group: News Outlet
+    type: google_news
+    query: 'site:fool.com "earnings call transcript" (oil OR gas OR LNG OR crude OR pipeline OR midstream OR refinery OR drilling OR offshore OR power OR utility OR nuclear OR solar OR mining OR uranium OR lithium OR battery)'
+    window: 3d
+    require_match: true
+    interval_minutes: 60
+
   # Google News across ALL publishers (also covers what Google Finance shows, which has no feed).
   # The publisher shown is the actual outlet (e.g. OilPrice.com, Axios, MarketWatch).
   - id: gnews_energy_deals
