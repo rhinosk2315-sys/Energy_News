@@ -243,14 +243,14 @@ RELEASE_VERB_RE = re.compile(
 CORP_NAME_RE = re.compile(r"\b(?:Inc\.?|Corp\.?|Corporation|Ltd\.?|LLC|L\.P\.|LP|Partners|Holdings|Company|Co\.|plc|PLC|Trust|Resources|Energy|Petroleum|Midstream)\b")
 
 
-def is_company_news(clf, title: str, summary: str, group: str, tks: list) -> bool:
+def is_company_news(clf, title: str, summary: str, group: str, tks: list, company_feed: bool = False) -> bool:
     """True for company primary releases and for articles that directly reference a company.
 
     Direct reference = a watchlist or learned company is named, or a ticker is cited. A wire / IR item
     counts as a company release when its headline reads like one (announcement verb or a company-style name).
     """
     text = f"{title} . {summary}"
-    if tks or clf.named_companies(text):
+    if company_feed or tks or clf.named_companies(text):   # company_feed: source is built from company tickers
         return True
     if group in ("Press Release Wire", "Company IR"):
         return bool(RELEASE_VERB_RE.search(title) or CORP_NAME_RE.search(title))
@@ -693,7 +693,8 @@ def main() -> int:
                 subs, sectors = [ds], [ds.split("/")[0]]
             tks = tickers(c["title"] + " " + c.get("summary", ""))
             c.update(sectors=sectors, subsectors=subs, topics=topics, subtopics=subtopics, tickers=tks,
-                     company=is_company_news(clf, c["title"], c.get("summary", ""), src.get("group", c.get("group", "")), tks))
+                     company=is_company_news(clf, c["title"], c.get("summary", ""), src.get("group", c.get("group", "")), tks,
+                                             bool(src.get("company_feed"))))
             if via_learned:
                 c["learned"] = True
             else:
