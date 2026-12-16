@@ -90,4 +90,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check(_co("Acme Resources Inc. Announces Drilling Results", "Press Release Wire"), "company flag: unlisted company's wire release")
     check(not _co("Crude Gives Back Ground Midweek as Inventories Build"), "company flag: macro headline is not company news")
     check(not _co("Oil falls as OPEC+ weighs output", "News Outlet") and _co("Oil falls", tk=["NYSE:XOM"]), "company flag: ticker counts, plain macro does not")
+    check(_co("NOG Advances Portfolio Optimization with $406 Million of Divestitures") and
+          fetch.is_company_news(_clf, "Director Declaration", "", "News Outlet", [], True),
+          "company flag: ticker-style name (NOG) and company_feed sources")
     sys.exit(1 if check.failed else 0)
