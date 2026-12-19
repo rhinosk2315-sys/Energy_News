@@ -1,5 +1,6 @@
 # News Signal: Energy headline aggregator
 
+
 A free, self-running headline feed for **oil & gas, power & utilities, mining & metals and energy-transition** news. It collects from press-release wires (PR Newswire, GlobeNewswire, Business Wire, company IR pages) and from major outlets (Reuters, Bloomberg, WSJ, Financial Times, New York Times). Each headline is tagged by **sector**, **sub-sector** and **topic** (M&A, Capital Markets, Earnings, Other), and everything is shown on a website that works on phones and desktops.
 
 It runs entirely on free GitHub features:
