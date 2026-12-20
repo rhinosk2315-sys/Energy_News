@@ -93,4 +93,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check(_co("NOG Advances Portfolio Optimization with $406 Million of Divestitures") and
           fetch.is_company_news(_clf, "Director Declaration", "", "News Outlet", [], True),
           "company flag: ticker-style name (NOG) and company_feed sources")
+    check(fetch.is_low_content("AFRICA ENERGY BANK") and fetch.is_low_content("BP Station Chesieres")
+          and not fetch.is_low_content("BP profit jumps") and not fetch.is_low_content("Shell Corena S4 R 46"),
+          "low-content rule: bare names dropped, short news headlines kept")
     sys.exit(1 if check.failed else 0)
