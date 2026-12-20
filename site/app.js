@@ -33,11 +33,27 @@
   function safeSet(k, v) { try { localStorage.setItem(k, v); } catch { } }
 
   // ───────── data ─────────
+  // Read the data straight from the repo's `data` branch (updated by every collector run), so the page does not
+  // depend on how often GitHub Pages redeploys. The copy bundled with the site is the fallback.
+  const RAW = (() => {
+    const m = location.hostname.match(/^([^.]+)\.github\.io$/), r = location.pathname.split("/")[1];
+    return m && r ? `https://raw.githubusercontent.com/${m[1]}/${r}/data/` : null;
+  })();
+  async function getJSON(name, required) {
+    const t = Math.floor(Date.now() / 60000);          // one fresh copy per minute
+    if (RAW) {
+      try { const r = await fetch(RAW + name + "?t=" + t, { cache: "no-store" }); if (r.ok) return await r.json(); } catch { }
+    }
+    const r = await fetch(name + "?t=" + t);
+    if (r.ok) return r.json();
+    if (required) throw r.status;
+    return null;
+  }
   async function load(initial) {
     try {
       const [d, s] = await Promise.all([
-        fetch("headlines.json?t=" + Date.now()).then(r => r.ok ? r.json() : Promise.reject(r.status)),
-        fetch("sources_status.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null),
+        getJSON("headlines.json", true),
+        getJSON("sources_status.json", false).catch(() => null),
       ]);
       if (!initial && DATA && d.generated_at === DATA.generated_at) { STATUS = s || STATUS; renderStatus(); return; }
       if (!initial && window.scrollY > 300) {           // don't yank the list while someone is reading
