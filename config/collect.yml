@@ -2,7 +2,7 @@ name: Collect headlines & publish site
 
 on:
   schedule:
-    - cron: "7,22,37,52 * * * *"   # every 15 minutes (GitHub may start runs late)
+    - cron: "41 * * * *"   # hourly backup only; cron-job.org triggers the regular 5-minute runs
   workflow_dispatch:               # "Run workflow" button in the Actions tab
     inputs:
       backfill:
@@ -21,11 +21,21 @@ jobs:
   collect:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      deploy: ${{ steps.gate.outputs.deploy }}
     permissions:
       contents: write    # save headlines to the `data` branch
       actions: write     # keep the schedule from being auto-disabled
     steps:
       - uses: actions/checkout@v5
+
+      # The site reads headlines straight from the data branch, so Pages only needs redeploying when the code
+      # changes (push) or about once an hour (to refresh the bundled fallback copy). Redeploying Pages every
+      # few minutes can hit GitHub's deployment limits and leave the site stuck on an old copy.
+      - id: gate
+        run: |
+          m=$(date -u +%-M)
+          if [ "${{ github.event_name }}" = "push" ] || [ "$m" -lt 10 ]; then echo "deploy=true" >> "$GITHUB_OUTPUT"; else echo "deploy=false" >> "$GITHUB_OUTPUT"; fi
 
       - uses: actions/setup-python@v6
         with:
@@ -41,6 +51,7 @@ jobs:
           if git fetch --depth=1 origin data 2>/dev/null; then
             git show FETCH_HEAD:headlines.json > data/headlines.json
             git show FETCH_HEAD:sources_status.json > data/sources_status.json || rm -f data/sources_status.json
+            git show FETCH_HEAD:learned_companies.json > data/learned_companies.json || rm -f data/learned_companies.json
             echo "Restored $(python -c "import json;print(len(json.load(open('data/headlines.json'))['items']))") headlines"
           else
             echo "No data branch yet — first run starts fresh."
@@ -57,6 +68,7 @@ jobs:
         run: |
           tmp=$(mktemp -d)
           cp data/headlines.json data/sources_status.json "$tmp"/
+          cp data/learned_companies.json "$tmp"/ 2>/dev/null || true
           cd "$tmp"
           git init -q -b data
           git add -A
@@ -65,14 +77,17 @@ jobs:
           git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
 
       - name: Build site
+        if: steps.gate.outputs.deploy == 'true'
         run: |
           mkdir -p _site
           cp -r site/. _site/
           cp data/headlines.json data/sources_status.json _site/
+          cp data/learned_companies.json _site/ 2>/dev/null || true
           sed -i "s/style.css\"/style.css?v=${GITHUB_SHA::8}\"/; s/app.js\"/app.js?v=${GITHUB_SHA::8}\"/" _site/index.html
           touch _site/.nojekyll
 
       - uses: actions/upload-pages-artifact@v4
+        if: steps.gate.outputs.deploy == 'true'
         with:
           path: _site
 
@@ -84,6 +99,7 @@ jobs:
 
   deploy:
     needs: collect
+    if: needs.collect.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write
