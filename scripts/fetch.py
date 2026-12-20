@@ -257,6 +257,20 @@ def is_company_news(clf, title: str, summary: str, group: str, tks: list, compan
     return False
 
 
+# Headlines of three words or fewer that name no event ("AFRICA ENERGY BANK", "BP Station Chesieres") carry no news.
+NEWS_VERB_RE = re.compile(
+    r"\b(?:cuts?|buys?|sells?|hits?|wins?|falls?|rises?|jumps?|plunges?|surges?|slumps?|lifts?|boosts?|halts?|"
+    r"pauses?|restarts?|delays?|cancels?|rejects?|bids?|merges?|sues?|sued|fined|probe|strike|outage|explosion|"
+    r"fire|spill|resigns?|quits?|hires?|fires?|lays? off|layoffs?|beats?|misses?|warns?|soars?|tumbles?|slides?|"
+    r"gains?|drops?|climbs?|posts?|books?|taps?|eyes?|weighs?|seeks?|plans?|unveils?|opens?|shuts?|bans?|"
+    r"announces?|reports?|declares?|completes?|acquires?|signs?|raises?|launches?)\b", re.I)
+
+
+def is_low_content(title: str) -> bool:
+    words = re.findall(r"[^\W_][\w'’&.\-/+]*", title)
+    return len(words) <= 3 and not re.search(r"[\d%$£€₹]", title) and not NEWS_VERB_RE.search(title)
+
+
 # ───────────────────────── language filter ─────────────────────────
 # Lightweight check with no extra dependencies: counts common English words
 # against common words of other Latin-script languages, and rejects text that
@@ -663,7 +677,7 @@ def main() -> int:
                 pub = parse_iso(c["published"])
             except Exception:
                 continue
-            if pub < cutoff or excl.search(c["title"]) or pub_blocked(c.get("publisher"), c["title"]):
+            if pub < cutoff or excl.search(c["title"]) or pub_blocked(c.get("publisher"), c["title"]) or is_low_content(c["title"]):
                 continue
             if english_only and not is_english(c["title"] + " " + c.get("summary", "")):
                 continue
