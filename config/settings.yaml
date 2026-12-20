@@ -111,6 +111,44 @@ exclude_patterns:
   # stock-pick listicles ("3 Nuclear Power Stocks With Real SMR Projects Investors Can Watch")
   - "^\\d+\\s+(?:[\\w'’&£$.-]+\\s+){0,6}stocks?\\b"
   - "\\bstocks? (?:to (?:buy|watch)|linked to|investors can (?:watch|buy))\\b"
+  # more quote / chart / index / boilerplate pages
+  - "\\bprice and quote\\b"
+  - "\\badvanced charts?\\b"
+  - "\\b(?:seasonal returns?|interactive|price|candlestick) charts?\\b"
+  - "\\(\\^[A-Z0-9.]+\\)"
+  - "bloomberg professional services"
+  - "\\|\\s*indices\\s*\\|"
+  - "\\bgate pricing\\b"
+  - "\\bprices? by state\\b"
+  - "©"
+  - "all rights reserved"
+  # job postings and recruitment
+  - "\\bjobs? in [\\w .'’-]{2,40} with\\b"
+  - "\\byears?(?: of)? experience\\b"
+  - "\\b(?:job (?:openings?|listings?|vacanc\\w*|alerts?|search)|now hiring|we(?:'|’)re hiring|apply now|vacanc(?:y|ies))\\b"
+  - "\\bcareers? (?:at|with)\\b"
+  # promotional "company tour" pieces, product-sheet pages, personal and lifestyle stories, consumer gold
+  - ":\\s*inside the\\b"
+  - "^inside the\\b"
+  - "\\bshell (?:corena|rimula|helix|omala|tellus|spirax|gadus|morlina)\\b"
+  - "\\b\\d{2}-year-old\\b"
+  - "\\b(?:second|third|fourth|fifth)-generation\\b"
+  - "\\bwhen buying gold\\b"
+  - "\\bgold (?:coins?|bars?)\\b"
+  - "\\bjewell?(?:er|ers|ery)\\b"
+  - "\\bwedding\\b"
+  # Indian-market items (rupee amounts, Indian fiscal quarters, Indian exchanges): mostly retail-site rewrites
+  - "₹"
+  - "\\bcrores?\\b"
+  - "\\blakhs?\\b"
+  - "\\brs\\.?\\s?\\d[\\d,.]*"
+  - "\\bQ[1-4]\\s?FY\\s?\\d{2}\\b"
+  - "\\b(?:sensex|nifty ?(?:50|bank|index)|NSE|BSE|QIP)\\b"
+  # truncated headlines (cut off mid-phrase by the publisher or feed)
+  - "\\([^)]*$"
+  - "[,;:–—-]\\s*$"
+  - "(?:\\.\\.\\.|…)\\s*$"
+  - "\\b(?:and|or|of|the|to|for|with|an|at|by|as|from|its)\\s*$"
   # awards and rankings (not business news); "awarded a contract" is not affected
   - "\\b(?:wins?|won|earns?|receives?|received|named|honou?red|recogni[sz]ed|takes? home|garners?|clinches|secures?)\\b.{0,80}\\bawards?\\b"
   - "\\bawards?\\s+(?:winner|finalist|honoree|recipient|program|gala|ceremony)"
@@ -198,4 +236,4 @@ exclude_patterns:
 # headlines naming them are kept even without energy words.
 self_learning: true
 learned_keep_days: 365    # forget companies not seen in energy releases for this long
-learned_blocklist: ["Cognizant"]     # names the learner must ignore, e.g. ["Goldman Sachs", "Acme Holdings"]
+learned_blocklist: ["Cognizant", "Midstream Energy Fund", "Energy Infrastructure Fund"]     # names the learner must ignore, e.g. ["Goldman Sachs", "Acme Holdings"]
