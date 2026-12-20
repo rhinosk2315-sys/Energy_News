@@ -80,6 +80,37 @@ exclude_patterns:
   - "investigation (?:on behalf of|of) .{0,40}(?:investors|shareholders|stockholders)"
   - "(?:securities|shareholder|investor) (?:investigation|lawsuit|litigation|claims?)"
   - "class period"
+  # quote / profile / data pages with no news content (stock-price pages, company profiles, ETF overviews, option contracts)
+  - "\\|\\s*stock price"
+  - "stock price (?:&|and) (?:latest )?news"
+  - "stock price,? news"
+  - "\\b(?:interactive )?stock (?:chart|quote)s?\\b"
+  - "\\bquote and history\\b"
+  - "\\betf overview\\b"
+  - "\\bindex etf\\b"
+  - "\\([A-Z]{1,5}\\d{6}[PC]\\d{8}\\)"
+  - "\\bprofile and biography\\b"
+  - "\\bbiograph(?:y|ies)\\b"
+  - "\\b(?:company|executive|corporate) profile\\b"
+  - "\\|\\s*profile\\b"
+  - "\\|\\s*tag\\s*\\|"
+  - "\\bPDO framework\\b"
+  - "\\bform 8\\.[0-9]\\b"
+  # gold / silver rate pages (daily retail price tables, mostly India) and personal-finance gold stories
+  - "\\b(?:gold|silver)(?: and silver)? (?:rates?|prices?) (?:today|in|live|for)\\b"
+  - "\\b(?:gold|silver) rates?\\b"
+  - "\\b(?:18|22|24)\\s?k(?:arat)?\\b"
+  - "\\b(?:18|22|24)[- ]carat\\b"
+  - "\\bcity-wise\\b"
+  - "\\b(?:widow|safe deposit box|late husband|late wife)\\b"
+  # retail fuel-station directory pages ("BP Service St. Gallen West", "Shell Stations in X, United States")
+  - "^(?:bp|shell|esso|aral|avia|agrola|total(?:energies)?|exxon|mobil|chevron|texaco)\\s+(?:service|stations?|tankstelle)\\s+\\S+(?:\\s+\\S+){0,3}$"
+  - "\\bstations? in\\b.{0,60}\\b(?:united states|united kingdom|canada|australia|germany|switzerland)\\s*$"
+  # search-slug headlines: a single token joined by "+" ("Vistra+energy", "l59+aluminium+alloy+conductors")
+  - "^\\S*\\w\\+\\w\\S*$"
+  # stock-pick listicles ("3 Nuclear Power Stocks With Real SMR Projects Investors Can Watch")
+  - "^\\d+\\s+(?:[\\w'’&£$.-]+\\s+){0,6}stocks?\\b"
+  - "\\bstocks? (?:to (?:buy|watch)|linked to|investors can (?:watch|buy))\\b"
   # awards and rankings (not business news); "awarded a contract" is not affected
   - "\\b(?:wins?|won|earns?|receives?|received|named|honou?red|recogni[sz]ed|takes? home|garners?|clinches|secures?)\\b.{0,80}\\bawards?\\b"
   - "\\bawards?\\s+(?:winner|finalist|honoree|recipient|program|gala|ceremony)"
