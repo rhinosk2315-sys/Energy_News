@@ -23,6 +23,14 @@ exclude_publishers:
 limit_publishers:
   "Motley Fool": ["earnings call transcript", "\\btranscript\\b"]
 
+# Patterns dropped ONLY for the named publisher (case-insensitive, partial match on the publisher name).
+# Use this for publishers whose regulatory notices, quote pages or product pages are noise, while their
+# real news stays.
+publisher_exclude_patterns:
+  "Financial Times": ["company announcement", "^EQS-", "^Form \\d+(?:\\.\\d+)?[a-z]?\\s*\\(", "\\bArticle 135\\b", "regulatory announcement", "total voting rights", "holding\\(s\\) in company", "transaction in own shares"]
+  "FT.com": ["company announcement", "^EQS-", "^Form \\d+(?:\\.\\d+)?[a-z]?\\s*\\(", "\\bArticle 135\\b", "regulatory announcement", "total voting rights", "holding\\(s\\) in company", "transaction in own shares"]
+  "Barron's": ["research (?:&|and) ratings", "\\bfinancials\\b", "\\bstock price\\b", "\\bcompany profile\\b", "\\|\\s*[\\w.]{2,12}\\s*$"]
+
 # Headlines matching any of these (case-insensitive) are dropped everywhere.
 # Mostly paid market-research "reports" that flood the wires.
 exclude_patterns:
@@ -80,6 +88,9 @@ exclude_patterns:
   - "investigation (?:on behalf of|of) .{0,40}(?:investors|shareholders|stockholders)"
   - "(?:securities|shareholder|investor) (?:investigation|lawsuit|litigation|claims?)"
   - "class period"
+  # law-firm headlines that are cut off before "class action" ("NuScale (NYSE: SMR) Investors: Class")
+  - "(?:nyse|nasdaq|tsx|tsxv|asx|lse|otc\\w*)\\s*:\\s*[a-z.]+\\)\\s*(?:investors?|shareholders?|stockholders?)\\b"
+  - "\\b(?:investors?|shareholders?|stockholders?)\\s*:\\s*class\\b"
   # quote / profile / data pages with no news content (stock-price pages, company profiles, ETF overviews, option contracts)
   - "\\|\\s*stock price"
   - "stock price (?:&|and) (?:latest )?news"
@@ -96,6 +107,15 @@ exclude_patterns:
   - "\\|\\s*tag\\s*\\|"
   - "\\bPDO framework\\b"
   - "\\bform 8\\.[0-9]\\b"
+  # Barron's / WSJ-style quote, research and financial-statement pages
+  # ("Emmvee Photovoltaic Power Ltd. Research & Ratings | 544608", "544957.IN | ... Annual Balance Sheet")
+  - "\\bresearch (?:&|and) ratings\\b"
+  - "\\bratings (?:&|and) research\\b"
+  - "\\|\\s*(?=[\\w.]*\\d)[\\w.]{3,12}\\s*$"
+  - "^(?=[^|\\s]*[\\d.])[\\w.^-]{1,14}\\s*\\|"
+  - "\\b(?:annual|quarterly|interim)\\s+(?:balance sheet|income statement|cash flow)s?\\b"
+  - "\\b(?:balance sheet|income statement|cash flow statement)s?\\s*$"
+  - "\\b(?:company financials|historical prices|stock price history)\\b"
   # gold / silver rate pages (daily retail price tables, mostly India) and personal-finance gold stories
   - "\\b(?:gold|silver)(?: and silver)? (?:rates?|prices?) (?:today|in|live|for)\\b"
   - "\\b(?:gold|silver) rates?\\b"
@@ -111,6 +131,11 @@ exclude_patterns:
   # stock-pick listicles ("3 Nuclear Power Stocks With Real SMR Projects Investors Can Watch")
   - "^\\d+\\s+(?:[\\w'’&£$.-]+\\s+){0,6}stocks?\\b"
   - "\\bstocks? (?:to (?:buy|watch)|linked to|investors can (?:watch|buy))\\b"
+  # stock recommendations ("Our Best Energy Ideas for 2027")
+  - "\\b(?:best|top)\\s+(?:[\\w-]+\\s+){0,3}(?:ideas|picks|investments)\\b"
+  - "\\bideas for (?:20\\d\\d|the new year)\\b"
+  - "\\bstocks? to (?:buy|own|watch|avoid)\\b"
+  - "\\b(?:price target|buy rating|sell rating|hold rating|initiates coverage|coverage initiated)\\b"
   # more quote / chart / index / boilerplate pages
   - "\\bprice and quote\\b"
   - "\\badvanced charts?\\b"
@@ -127,10 +152,15 @@ exclude_patterns:
   - "\\byears?(?: of)? experience\\b"
   - "\\b(?:job (?:openings?|listings?|vacanc\\w*|alerts?|search)|now hiring|we(?:'|’)re hiring|apply now|vacanc(?:y|ies))\\b"
   - "\\bcareers? (?:at|with)\\b"
+  # job postings shaped like "Sales Advisor - Subsea and Surface Pressure Systems": a role word near the start, then " - "
+  - "^(?:[\\w/&,.'()]+\\s+){0,5}(?:advisor|adviser|engineer|technician|specialist|coordinator|supervisor|operator|representative|planner|buyer|geologist|geophysicist|accountant|administrator|apprentice|intern|internship|trainee|superintendent|foreman|welder|electrician|mechanic|driver|manager|analyst)\\s*(?:\\([^)]*\\))?\\s+[-–—|]\\s"
+  - "\\b(?:full[- ]time|part[- ]time|contract position|permanent position)\\b"
   # promotional "company tour" pieces, product-sheet pages, personal and lifestyle stories, consumer gold
   - ":\\s*inside the\\b"
   - "^inside the\\b"
   - "\\bshell (?:corena|rimula|helix|omala|tellus|spirax|gadus|morlina)\\b"
+  # product pages carrying a trademark / registered mark (e.g. "Shell NEODOL® Alcohol Ethoxylates")
+  - "[®™℠]"
   - "\\b\\d{2}-year-old\\b"
   - "\\b(?:second|third|fourth|fifth)-generation\\b"
   - "\\bwhen buying gold\\b"
