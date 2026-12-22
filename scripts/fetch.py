@@ -607,6 +607,12 @@ def due(src: dict, prev: dict, now: dt.datetime) -> bool:
 def main() -> int:
     settings = load_yaml("settings.yaml")
     taxonomy = load_yaml("taxonomy.yaml")
+    # settings.yaml "subsector_excludes": extra exclude words per sub-sector (e.g. "mining/coal_steel")
+    for _sec in taxonomy.get("sectors", []):
+        for _sub in _sec.get("subsectors", []):
+            _extra = (settings.get("subsector_excludes") or {}).get(f"{_sec['id']}/{_sub['id']}")
+            if _extra:
+                _sub["exclude"] = list(_sub.get("exclude") or []) + list(_extra)
     sources = [s for s in load_yaml("sources.yaml").get("sources", []) if s.get("enabled", True)]
     src_by_id = {s["id"]: s for s in sources}
     companies = load_yaml("companies.yaml") if (CONFIG / "companies.yaml").exists() else {}
