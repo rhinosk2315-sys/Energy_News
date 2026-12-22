@@ -866,6 +866,7 @@ sources:
     type: google_news
     query: '(oil OR gas OR LNG OR pipeline OR utility OR "power plant" OR solar OR wind OR nuclear OR mining OR lithium OR uranium) (acquire OR acquisition OR merger OR "to buy" OR stake OR IPO OR "share offering" OR "notes offering" OR bankruptcy OR "Chapter 11")'
     require_match: true
+    allowed_only: true      # keep only press-release wires and major outlets (settings.yaml: allowed_publishers)
     publisher_from_feed: true
     interval_minutes: 30
 
@@ -875,6 +876,7 @@ sources:
     type: google_news
     query: '(oil OR gas OR LNG OR utility OR power OR solar OR nuclear OR mining OR copper OR gold) ("quarterly results" OR "quarter results" OR earnings OR guidance OR "profit")'
     require_match: true
+    allowed_only: true      # keep only press-release wires and major outlets (settings.yaml: allowed_publishers)
     publisher_from_feed: true
     interval_minutes: 30
 
@@ -993,6 +995,7 @@ sources:
     type: google_news
     query: '(site:proactiveinvestors.co.uk OR site:proactiveinvestors.com) (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen OR mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling)'
     require_match: true
+    enabled: false    # stock-promotion site (Proactive Investors): excluded
     interval_minutes: 60
 
   # Europe & Nordics: Cision News, MFN (Nordic exchange filings), Oslo NewsWeb
@@ -1017,7 +1020,7 @@ sources:
     name: ASX Announcements
     group: "Regional: Asia-Pacific"
     type: google_news
-    query: '(site:marketindex.com.au OR site:stockhead.com.au OR site:proactiveinvestors.com.au) (mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling)'
+    query: 'site:marketindex.com.au (mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling)'
     require_match: true
     publisher_from_feed: true
     interval_minutes: 60
@@ -1026,7 +1029,7 @@ sources:
     name: ASX Announcements
     group: "Regional: Asia-Pacific"
     type: google_news
-    query: '(site:marketindex.com.au OR site:stockhead.com.au OR site:proactiveinvestors.com.au) (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen)'
+    query: 'site:marketindex.com.au (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen)'
     require_match: true
     publisher_from_feed: true
     interval_minutes: 60
@@ -1037,6 +1040,7 @@ sources:
     type: google_news
     query: '"ASX" (mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling OR LNG OR oil OR gas) (acquisition OR placement OR "capital raising" OR results OR "takeover")'
     require_match: true
+    allowed_only: true      # keep only press-release wires and major outlets (settings.yaml: allowed_publishers)
     publisher_from_feed: true
     interval_minutes: 60
 
@@ -1089,6 +1093,7 @@ sources:
     type: google_news
     query: '(Brazil OR Mexico OR Argentina OR Chile OR Peru OR Colombia OR Guyana) (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen OR mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling) (acquisition OR merger OR stake OR bond OR IPO OR auction)'
     require_match: true
+    allowed_only: true      # keep only press-release wires and major outlets (settings.yaml: allowed_publishers)
     publisher_from_feed: true
     interval_minutes: 60
 
@@ -1116,6 +1121,7 @@ sources:
     type: google_news
     query: '(Saudi OR UAE OR Qatar OR Oman OR Egypt OR Nigeria OR "South Africa" OR Namibia OR Mozambique) (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen OR mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling) (acquisition OR stake OR bond OR IPO OR deal)'
     require_match: true
+    allowed_only: true      # keep only press-release wires and major outlets (settings.yaml: allowed_publishers)
     publisher_from_feed: true
     interval_minutes: 60
 

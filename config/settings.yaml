@@ -18,6 +18,41 @@ google_news:
 # publisher name shown on each card, e.g. "Motley Fool" also covers "The Motley Fool").
 exclude_publishers:
   - "Hacker News"
+  - "Proactive Investors"
+  - "Kalkine"
+  - "Simply Wall St"
+  - "Stockhead"
+  - "MarketBeat"
+  - "Zacks"
+  - "Insider Monkey"
+  - "TipRanks"
+  - "Seeking Alpha"
+
+# Sources flagged `allowed_only: true` in sources.yaml (Google News searches across ALL publishers) keep a
+# headline only when its outlet is one of these (case-insensitive, partial match on the publisher name):
+# press-release wires and major news outlets.
+allowed_publishers:
+  - "PR Newswire"
+  - "PRNewswire"
+  - "Business Wire"
+  - "GlobeNewswire"
+  - "Globe Newswire"
+  - "ACCESS Newswire"
+  - "Accesswire"
+  - "Canada Newswire"
+  - "Cision"
+  - "Reuters"
+  - "Bloomberg"
+  - "WSJ"
+  - "Wall Street Journal"
+  - "Financial Times"
+  - "New York Times"
+  - "CNBC"
+  - "Barron's"
+  - "MarketWatch"
+  - "Dow Jones"
+  - "Associated Press"
+  - "The Economist"
 
 # Publishers kept ONLY for headlines matching a pattern (everything else from them is dropped).
 limit_publishers:
@@ -136,6 +171,15 @@ exclude_patterns:
   - "\\bideas for (?:20\\d\\d|the new year)\\b"
   - "\\bstocks? to (?:buy|own|watch|avoid)\\b"
   - "\\b(?:price target|buy rating|sell rating|hold rating|initiates coverage|coverage initiated)\\b"
+  # stock valuation / analysis pieces ("Mining stocks outlook for 2027: Kinross Gold leads on valuation")
+  - "\\bstocks? outlook\\b"
+  - "\\bstocks? (?:for|in) 20\\d\\d\\b"
+  - "\\b(?:leads?|leading|tops?|cheap(?:est)?|best) (?:on|by|in) valuation\\b"
+  - "\\b(?:stock|share) valuations?\\b"
+  - "\\bvaluation (?:gap|multiple|upside|check|metrics?|discount|premium)\\b"
+  - "\\b(?:under|over)valued\\b"
+  # analysis questions about a stock ("How Do 23% Utility Sales Growth ... Support Valmont's (NYSE:VMI) Dividend?")
+  - "^(?:how|why|what|is|are|should|can|does|do|will|could|would)\\b(?=.*\\?\\s*$)(?=.*(?:\\([a-z]+\\s*:\\s*[a-z.]+\\)|\\b(?:stock|shares?|dividend|eps|valuation|buy|sell|investors?)\\b))"
   # more quote / chart / index / boilerplate pages
   - "\\bprice and quote\\b"
   - "\\badvanced charts?\\b"
@@ -266,4 +310,4 @@ exclude_patterns:
 # headlines naming them are kept even without energy words.
 self_learning: true
 learned_keep_days: 365    # forget companies not seen in energy releases for this long
-learned_blocklist: ["Cognizant", "Midstream Energy Fund", "Energy Infrastructure Fund"]     # names the learner must ignore, e.g. ["Goldman Sachs", "Acme Holdings"]
+learned_blocklist: ["Cognizant", "Midstream Energy Fund", "Energy Infrastructure Fund", "Gold", "Silver", "Copper", "Oil", "Crude", "Natural Gas", "Energy", "Mining", "Power", "Resources", "Uranium", "Lithium"]     # names the learner must ignore, e.g. ["Goldman Sachs", "Acme Holdings"]
