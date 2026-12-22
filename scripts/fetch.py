@@ -153,6 +153,14 @@ class Classifier:
             found = self.learned.match(text, "")
         return found
 
+    def curated_companies(self, text: str) -> list:
+        """Hand-curated watchlist companies (config/companies.yaml) named in the text."""
+        return [f"{sec}/{sub}" for sec, sub, rx in self.companies if rx and rx.search(text)]
+
+    def learned_companies(self, title: str, summary: str = "") -> list:
+        """Self-learned companies (data/learned_companies.json) named in the headline / summary."""
+        return self.learned.match(title, summary) if self.learned is not None else []
+
     def _weak_hit(self, key: str, title: str, text: str) -> bool:
         rules = self.weak.get(key)
         if not rules:
@@ -243,17 +251,35 @@ RELEASE_VERB_RE = re.compile(
 CORP_NAME_RE = re.compile(r"\b(?:Inc\.?|Corp\.?|Corporation|Ltd\.?|LLC|L\.P\.|LP|Partners|Holdings|Company|Co\.|plc|PLC|Trust|Resources|Energy|Petroleum|Midstream)\b")
 
 
-def is_company_news(clf, title: str, summary: str, group: str, tks: list, company_feed: bool = False) -> bool:
-    """True for company primary releases and for articles that directly reference a company.
+# Market-wrap / macro headlines ("Gold hits near three-week low; U.S. inflation data in focus"): a commodity or
+# index moves, which is not a company event. A learned company name alone never makes these company news.
+MACRO_RE = re.compile(
+    r"\b(?:gold|silver|platinum|palladium|copper|oil|crude|brent|wti|natural gas|lng|uranium|lithium|iron ore|coal|"
+    r"opec\+?|inflation|fed|federal reserve|central banks?|rate (?:hike|cut)s?|treasur(?:y|ies)|dollar|yields?|futures|"
+    r"commodit(?:y|ies)|stocks?|equities|wall street|markets?)\b", re.I)
 
-    Direct reference = a watchlist or learned company is named, or a ticker is cited. A wire / IR item
-    counts as a company release when its headline reads like one (announcement verb or a company-style name).
+
+def is_company_news(clf, title: str, summary: str, group: str, tks: list, company_feed: bool = False) -> bool:
+    """True for company primary releases and for articles whose HEADLINE names an energy company.
+
+    Evidence, strongest first:
+      - the source is built from company tickers, or a ticker is cited;
+      - a hand-curated watchlist company (config/companies.yaml) is named in the headline;
+      - press-release wire / company IR item: a watchlist or learned company is named anywhere in the text, or the
+        headline reads like a corporate release (announcement verb or company-style name);
+      - news outlet / aggregator: a learned company is named in the headline AND the headline is not a market wrap.
     """
     text = f"{title} . {summary}"
-    if company_feed or tks or clf.named_companies(text):   # company_feed: source is built from company tickers
+    if company_feed or tks:           # company_feed: source is built from company tickers
+        return True
+    if clf.curated_companies(title):
         return True
     if group in ("Press Release Wire", "Company IR"):
+        if clf.curated_companies(text) or clf.learned_companies(title, summary):
+            return True
         return bool(RELEASE_VERB_RE.search(title) or CORP_NAME_RE.search(title))
+    if not MACRO_RE.search(title) and clf.learned_companies(title, summary):
+        return True
     return False
 
 
@@ -592,6 +618,8 @@ def main() -> int:
         if any(k in n and rx.search(title) for k, rx in pub_excl):
             return True
         return any(k in n and not rx.search(title) for k, rx in limit_pubs)
+    # Sources flagged allowed_only (Google News across all publishers) keep only wires and major outlets.
+    allowed_pubs = [str(x).lower() for x in (settings.get("allowed_publishers") or [])]
     now = utcnow()
     now_iso = iso(now)
     cutoff = now - dt.timedelta(days=settings.get("retention_days", 30))
@@ -687,6 +715,9 @@ def main() -> int:
             if english_only and not is_english(c["title"] + " " + c.get("summary", "")):
                 continue
             src = src_by_id.get(c["source"], {})
+            if (src.get("allowed_only") and allowed_pubs
+                    and not any(a in (c.get("publisher") or "").lower() for a in allowed_pubs)):
+                continue
             sectors, subs, topics, subtopics = clf.classify(c["title"], c.get("summary", ""))
             via_learned = clf.last_learned
             broad_wire = src.get("group") == "Press Release Wire" and src.get("require_match", True)
