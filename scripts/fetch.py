@@ -283,7 +283,8 @@ def is_company_news(clf, title: str, summary: str, group: str, tks: list, compan
     return False
 
 
-# Fund / private-equity headlines ("portfolio company", "final close") are kept only with an energy link.
+# Fund / private-equity headlines ("portfolio company", "final close") are kept only with an energy word in the
+# headline itself, or a named energy investor (config/companies.yaml) in the headline or summary.
 ENERGY_CTX_RE = re.compile(
     r"\b(?:energy|oil|gas|lng|petroleum|crude|power|utilit\w+|solar|wind|nuclear|uranium|hydro\w*|geothermal|"
     r"renewables?|batter\w+|storage|grid|pipelines?|midstream|upstream|refin\w+|drilling|mining|miners?|mines?|"
@@ -738,7 +739,7 @@ def main() -> int:
                     subs = named
                     sectors = sorted({x.split("/")[0] for x in named})
             if (subs and all(x.startswith("investors/") for x in subs) and not via_learned
-                    and not ENERGY_CTX_RE.search(c["title"] + " " + c.get("summary", ""))
+                    and not ENERGY_CTX_RE.search(c["title"])
                     and not clf.curated_companies(c["title"] + " . " + c.get("summary", ""))):
                 continue    # fund / PE headline with no energy link
             via_rules = bool(subs) and not via_learned and subs != ["transition/general"]
