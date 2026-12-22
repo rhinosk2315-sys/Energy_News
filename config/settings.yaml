@@ -76,6 +76,7 @@ limit_publishers:
 publisher_exclude_patterns:
   "Financial Times": ["company announcement", "^EQS-", "^Form \\d+(?:\\.\\d+)?[a-z]?\\s*\\(", "\\bArticle 135\\b", "regulatory announcement", "total voting rights", "holding\\(s\\) in company", "transaction in own shares"]
   "FT.com": ["company announcement", "^EQS-", "^Form \\d+(?:\\.\\d+)?[a-z]?\\s*\\(", "\\bArticle 135\\b", "regulatory announcement", "total voting rights", "holding\\(s\\) in company", "transaction in own shares"]
+  "Rigzone": ["\\bjobs?\\b", "\\bcareers?\\b", "\\bnews home\\b", "\\bhome\\s*$", "^oil (?:&|and) gas news\\b"]
   "Yahoo Finance": ["\\bstock\\b", "\\bshares?\\b", "analyst", "price targets?", "\\bquote\\b", "\\([\\w^]{1,6}[.:]\\w{1,4}\\)"]
   "Barron's": ["research (?:&|and) ratings", "\\bfinancials\\b", "\\bstock price\\b", "\\bcompany profile\\b", "\\|\\s*[\\w.]{2,12}\\s*$"]
 
@@ -227,6 +228,10 @@ exclude_patterns:
   - "\\b(?:jim cramer|cramer'?s?|mad money|investing club)\\b"
   - "^(?!.*\\b(?:cuts?|slash\\w*|lose[sd]?|loses|lost|creat\\w+|adds?|axes?|eliminat\\w+|saves?|threaten\\w*|protect\\w*|brings?|bringing|thousands|hundreds|\\d+)\\b).*\\bjobs?\\s+(?:in|with|at|near)\\s+\\S"
   - "\\b(?:job|jobs) (?:board|listings?|search|openings?)\\b"
+  # site navigation / job-board pages ("Oil & Gas News Home", "Search Oil & Gas Jobs", "The Career Center for ...")
+  - "\\bnews home\\b"
+  - "\\bcareer (?:center|centre|opportunities|resources)\\b"
+  - "\\b(?:search|find|browse|post) (?:[\\w&]+ ){0,4}jobs?\\b"
   # more quote / chart / index / boilerplate pages
   - "\\bprice and quote\\b"
   - "\\badvanced charts?\\b"
