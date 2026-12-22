@@ -27,6 +27,18 @@ exclude_publishers:
   - "Insider Monkey"
   - "TipRanks"
   - "Seeking Alpha"
+  - "Investing.com"
+  - "Benzinga"
+  - "InvestorPlace"
+  - "24/7 Wall St"
+  - "Investopedia"
+  - "Morningstar"
+  - "Nasdaq"
+  - "Finbold"
+  - "HelloNation"
+  - "EIN Presswire"
+  - "OpenPR"
+  - "IssueWire"
 
 # Sources flagged `allowed_only: true` in sources.yaml (Google News searches across ALL publishers) keep a
 # headline only when its outlet is one of these (case-insensitive, partial match on the publisher name):
@@ -64,6 +76,7 @@ limit_publishers:
 publisher_exclude_patterns:
   "Financial Times": ["company announcement", "^EQS-", "^Form \\d+(?:\\.\\d+)?[a-z]?\\s*\\(", "\\bArticle 135\\b", "regulatory announcement", "total voting rights", "holding\\(s\\) in company", "transaction in own shares"]
   "FT.com": ["company announcement", "^EQS-", "^Form \\d+(?:\\.\\d+)?[a-z]?\\s*\\(", "\\bArticle 135\\b", "regulatory announcement", "total voting rights", "holding\\(s\\) in company", "transaction in own shares"]
+  "Yahoo Finance": ["\\bstock\\b", "\\bshares?\\b", "analyst", "price targets?", "\\bquote\\b", "\\([\\w^]{1,6}[.:]\\w{1,4}\\)"]
   "Barron's": ["research (?:&|and) ratings", "\\bfinancials\\b", "\\bstock price\\b", "\\bcompany profile\\b", "\\|\\s*[\\w.]{2,12}\\s*$"]
 
 # Headlines matching any of these (case-insensitive) are dropped everywhere.
@@ -180,6 +193,35 @@ exclude_patterns:
   - "\\b(?:under|over)valued\\b"
   # analysis questions about a stock ("How Do 23% Utility Sales Growth ... Support Valmont's (NYSE:VMI) Dividend?")
   - "^(?:how|why|what|is|are|should|can|does|do|will|could|would)\\b(?=.*\\?\\s*$)(?=.*(?:\\([a-z]+\\s*:\\s*[a-z.]+\\)|\\b(?:stock|shares?|dividend|eps|valuation|buy|sell|investors?)\\b))"
+  # personal-finance / investing-strategy pieces ("He Moved Half His IRA Into Gold at 66...")
+  - "\\b(?:his|her|my|your|their|our) (?:ira|401\\(?k\\)?|retirement|portfolio|savings|nest egg)\\b"
+  - "\\b(?:retirees?|nest egg|financial advis[eo]rs?|asset allocation|portfolio allocation|retirement (?:account|portfolio|savings))\\b"
+  - "\\b(?:into|in) (?:gold|silver) at \\d{2}\\b"
+  - "\\bhow much (?:of your )?(?:portfolio|money|savings)\\b"
+  # awards, rankings and loyalty rewards (government awards and subsidies are not affected)
+  - "\\b(?:innovation|excellence|leadership|achievement|product|customer|industry|vendor|brand|sustainability) awards?\\b"
+  - "\\b(?:ces|best of ces) (?:20\\d\\d )?(?:innovation )?awards?\\b"
+  - "\\b(?:frost (?:&|and) sullivan|idc marketscape|gartner magic quadrant|forrester wave|red dot|stevie awards?|edison awards?)\\b"
+  - "\\b(?:consecutive|#1|no\\. ?1|number one)\\b.{0,60}\\b(?:ranking|ranked|rankings|leader|market share)\\b"
+  - "\\b(?:rewards?|loyalty) (?:program|programme|points|members?)\\b"
+  # stock speculation, quotes and analyst pages
+  - "\\bstock price\\b"
+  - "^(?:[a-z0-9.^]{1,7},\\s*){3,}"
+  - "\\bstock\\s*:"
+  - "\\bstock (?:be )?worth\\b"
+  - "\\bstock back to\\b"
+  - "^(?=.*\\bstocks?\\b)(?=.*\\?\\s*$)"
+  - "\\banalyst (?:insights|ratings|recommendations|estimates|forecasts?)\\b"
+  - "\\bprice targets?\\b"
+  - "\\byahoo finance\\s*$"
+  - "^(?!.*\\b(?:announces?|announced|reports?|reported|completes?|closes?|prices?|signs?|acquires?|declares?|appoints?|launches?|files?|receives?|secures?|enters?|provides?)\\b).*\\(\\s*(?:nyse american|nyse arca|nyse|nasdaq|tsx-?v|tsxv|tsx|asx|lse|aim|otcqx|otcqb|otc|cse|jse)\\s*:\\s*[a-z0-9.]+\\s*\\)\\s*$"
+  # advertorial / marketing posts with no news content ("HVAC Expert ... Explains Heat Pump Problems ... in HelloNation")
+  - "\\bhellonation\\b"
+  - "\\bhvac\\b"
+  - "\\b(?:expert|specialist|professional)s?\\s+[\\w.' -]{2,40}?\\s+(?:explains|shares|offers|discusses|reveals|answers|breaks down)\\b"
+  - "\\bwarning signs\\b"
+  # healthcare / pharma releases that only share a word with energy ("... Bioequivalent to Lithium Carbonate ... Brain Lithium Delivery")
+  - "\\b(?:neuro\\w*|alzheimer\\w*|dementia|bioequivalen\\w*|bipolar|psychiatr\\w*|pharmaceutical\\w*|therapeutics?|biotech\\w*|drug (?:delivery|development)|brain|patients?|clinical (?:data|stud(?:y|ies)))\\b"
   # more quote / chart / index / boilerplate pages
   - "\\bprice and quote\\b"
   - "\\badvanced charts?\\b"
