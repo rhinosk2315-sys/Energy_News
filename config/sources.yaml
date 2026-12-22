@@ -1167,7 +1167,7 @@ sources:
     name: Rigzone
     group: Trade Press
     type: google_news
-    query: 'site:rigzone.com'
+    query: 'site:rigzone.com/news'      # news articles only (the bare domain returns mostly job listings)
     require_match: true
     interval_minutes: 60
 

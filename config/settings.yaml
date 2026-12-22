@@ -222,6 +222,11 @@ exclude_patterns:
   - "\\bwarning signs\\b"
   # healthcare / pharma releases that only share a word with energy ("... Bioequivalent to Lithium Carbonate ... Brain Lithium Delivery")
   - "\\b(?:neuro\\w*|alzheimer\\w*|dementia|bioequivalen\\w*|bipolar|psychiatr\\w*|pharmaceutical\\w*|therapeutics?|biotech\\w*|drug (?:delivery|development)|brain|patients?|clinical (?:data|stud(?:y|ies)))\\b"
+  # site-name pages ("Hart Energy - Hart Energy"), TV-personality stock chatter, and job-board listings
+  - "^(?P<dup>.{2,60}?)\\s*[-–—|]\\s*(?P=dup)\\s*$"
+  - "\\b(?:jim cramer|cramer'?s?|mad money|investing club)\\b"
+  - "^(?!.*\\b(?:cuts?|slash\\w*|lose[sd]?|loses|lost|creat\\w+|adds?|axes?|eliminat\\w+|saves?|threaten\\w*|protect\\w*|brings?|bringing|thousands|hundreds|\\d+)\\b).*\\bjobs?\\s+(?:in|with|at|near)\\s+\\S"
+  - "\\b(?:job|jobs) (?:board|listings?|search|openings?)\\b"
   # more quote / chart / index / boilerplate pages
   - "\\bprice and quote\\b"
   - "\\badvanced charts?\\b"
@@ -353,3 +358,8 @@ exclude_patterns:
 self_learning: true
 learned_keep_days: 365    # forget companies not seen in energy releases for this long
 learned_blocklist: ["Cognizant", "Midstream Energy Fund", "Energy Infrastructure Fund", "Gold", "Silver", "Copper", "Oil", "Crude", "Natural Gas", "Energy", "Mining", "Power", "Resources", "Uranium", "Lithium"]     # names the learner must ignore, e.g. ["Goldman Sachs", "Acme Holdings"]
+
+# Extra exclude words for a sub-sector (cancels that sub-sector's match only). Use for ambiguous keywords:
+# "steel" in a building-construction release ("Steel Topping-Off at New Burlington Police Station").
+subsector_excludes:
+  "mining/coal_steel": ["steel topping-off", "steel topping off", "steel topping out", "structural steel", "steel frame*", "steel beam*", "steel framing", "re:steel\\b[^.]{0,80}\\b(?:police|fire) station", "re:steel\\b[^.]{0,80}\\b(?:elementary|middle|high) school"]
