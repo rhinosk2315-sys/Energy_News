@@ -257,6 +257,44 @@ sources:
     require_match: true
     interval_minutes: 15
 
+  # Narrower GlobeNewswire searches (Google News returns only ~100 results per search, so the broad
+  # power search above can crowd out releases): technology slices, asset sales, and renewable names.
+  - id: gnw_wind_solar_gn
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:globenewswire.com (wind OR solar OR "energy storage" OR renewable)'
+    window: 1d
+    require_match: true
+    interval_minutes: 15
+
+  - id: gnw_utility_hydro_nuclear_gn
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:globenewswire.com (utility OR utilities OR hydro OR nuclear OR "power plant" OR geothermal)'
+    window: 1d
+    require_match: true
+    interval_minutes: 15
+
+  - id: gnw_asset_deals_gn
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:globenewswire.com (sell OR sale OR divestiture OR "capital recycling" OR stake OR "asset sale") (wind OR solar OR power OR oil OR gas OR mining OR energy)'
+    window: 1d
+    require_match: true
+    interval_minutes: 15
+
+  - id: gnw_power_names_gn
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:globenewswire.com ("Northland Power" OR Boralex OR Innergex OR "Algonquin Power" OR "Brookfield Renewable" OR "Clearway" OR "TransAlta" OR "Capital Power" OR "Atlantica" OR "Ormat")'
+    window: 1d
+    require_match: true
+    interval_minutes: 30
+
   # ACCESS Newswire (formerly Accesswire) has no public RSS feed, so its releases come
   # through Google News searches pinned to its domains. Strong on junior mining and small caps.
   - id: access_oil_gas_gn
