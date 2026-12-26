@@ -617,6 +617,7 @@ def main() -> int:
     src_by_id = {s["id"]: s for s in sources}
     companies = load_yaml("companies.yaml") if (CONFIG / "companies.yaml").exists() else {}
     excl = re.compile("|".join(settings.get("exclude_patterns") or ["$^"]), re.I)
+    url_excl = re.compile("|".join(settings.get("exclude_url_patterns") or ["$^"]), re.I)
     # Publishers to drop everywhere, including headlines already stored (matched on the publisher name).
     block_pubs = [str(x).lower() for x in (settings.get("exclude_publishers") or [])]
     # Publishers kept only for headlines matching a pattern, e.g. Motley Fool -> earnings call transcripts.
@@ -725,7 +726,7 @@ def main() -> int:
                 pub = parse_iso(c["published"])
             except Exception:
                 continue
-            if pub < cutoff or excl.search(c["title"]) or pub_blocked(c.get("publisher"), c["title"]) or is_low_content(c["title"]):
+            if pub < cutoff or excl.search(c["title"]) or url_excl.search(c.get("url") or "") or pub_blocked(c.get("publisher"), c["title"]) or is_low_content(c["title"]):
                 continue
             if english_only and not is_english(c["title"] + " " + c.get("summary", "")):
                 continue
