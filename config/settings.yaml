@@ -80,6 +80,11 @@ publisher_exclude_patterns:
   "Yahoo Finance": ["\\bstock\\b", "\\bshares?\\b", "analyst", "price targets?", "\\bquote\\b", "\\([\\w^]{1,6}[.:]\\w{1,4}\\)"]
   "Barron's": ["research (?:&|and) ratings", "\\bfinancials\\b", "\\bstock price\\b", "\\bcompany profile\\b", "\\|\\s*[\\w.]{2,12}\\s*$"]
 
+# Links whose address matches any of these are dropped (case-insensitive): videos, podcasts, audio pages.
+exclude_url_patterns:
+  - "/(?:videos?|podcasts?|audio|watch)/"
+  - "[?&]mod=video"
+
 # Headlines matching any of these (case-insensitive) are dropped everywhere.
 # Mostly paid market-research "reports" that flood the wires.
 exclude_patterns:
@@ -232,6 +237,70 @@ exclude_patterns:
   - "\\bnews home\\b"
   - "\\bcareer (?:center|centre|opportunities|resources)\\b"
   - "\\b(?:search|find|browse|post) (?:[\\w&]+ ){0,4}jobs?\\b"
+  # investing strategies, ETFs/funds as products, crypto, "what it's worth today" pieces
+  - "\\bif you invested\\b"
+  - "\\bwhat it'?s worth\\b"
+  - "\\bbitcoin\\b"
+  - "\\b(?:etfs?|etns?|etps?|exchange[- ]traded (?:fund|note|product)s?)\\b"
+  - "\\b(?:these|top|best|\\d+) (?:\\d+ )?(?:[\\w&-]+ ){0,2}funds\\b"
+  - "\\b[a-z]{2,6}:(?:lse|nyse|nasdaq|tsx|tsxv|asx|otc)(?::[a-z]{2,4})?\\b"
+  # stock overview / quote pages, market wraps and "stocks that ..." pieces
+  - "\\b(?:stock|etf|etn|etp|fund|company) overview\\b"
+  - "\\boverview\\s*\\([^)]*\\)\\s*$"
+  - "\\bstocks? (?:that|moving|movers|making)\\b"
+  - "\\bmore stocks\\b"
+  - "\\bstock movers?\\b"
+  - "\\btoday'?s market\\b"
+  - "\\b(?:tsx|s&p(?: 500)?|dow|nasdaq|ftse(?: 100)?|nikkei|stoxx(?: 600)?|asx 200|wall street|stock markets?|equity markets?)\\b.{0,60}\\b(?:futures|rises?|falls?|gains?|slips?|opens?|closes?|higher|lower|edges?)\\b"
+  - "\\bfutures (?:rise|fall|edge|slip|gain|dip|climb|tumble)\\w*\\b"
+  - "\\btrading session\\b"
+  - "\\bpre-?market\\b"
+  - "\\b(?:fed|fomc)\\b.{0,40}\\bfutures\\b"
+  # "best idea" / stock-pick wording, first-person investing columns, payout watching
+  - "\\b(?:single )?(?:best|top) (?:[\\w-]+ ){0,3}(?:ideas?|picks?)\\b"
+  - "\\b(?:I'?m|I am|I'?ve|I'?d|my) (?:watching|buying|selling|holding|looking|top|favorite)\\b"
+  - "\\bpayout in 20\\d\\d\\b"
+  - "^(?:the )?\\d+ (?:[\\w'’-]+ ){0,3}(?:number|reasons?|things?|metrics?|ways?)\\b"
+  - "^\\d+ (?:[\\w'’&-]+ ){0,5}(?:that|could|should|worth|to (?:buy|watch|own|consider)|for (?:20\\d\\d|investors|income|growth))\\b"
+  - "\\bcould (?:shine|soar|double|surge|rally|outperform)\\b"
+  - "\\bwhy [\\w.'’&, -]{1,60} stock\\b"
+  - "\\bstocks? (?:is|are) (?:falling|rising|soaring|plunging|sinking|jumping|up|down)\\b"
+  - "\\b(?:long-?term )?investors? (?:should|can|need|may)\\b"
+  - "[’']s Q[1-4]\\s*:"
+  - "^(?-i:[A-Z][a-z]+ [A-Z][a-z'’-]+): .*\\b(?:he|she|his|her|him)\\b"
+  - "^(?:[^,.:;]{2,40},\\s*){5,}"
+  # every question headline (opinion / speculation / clickbait: "Is X profitable?", "Which way oil prices in 2027?")
+  - "\\?\\s*$"
+  # podcasts and videos
+  - "\\bpodcasts?\\b"
+  - "^(?:video|watch|listen|webinar)\\s*[:|-]"
+  # website / version pages, bare number-name pages
+  - "\\bv\\d+(?:\\.\\d+){1,3}\\b"
+  - "\\bauthentication\\b"
+  - "^\\d+\\s*[-–—|]\\s*[\\w ]{1,30}$"
+  - "^#\\s?\\d+\\b"
+  # consumer promos on the wires and vanity / honours releases
+  - "\\blove energy savings\\b"
+  - "\\(20\\d\\d\\)\\s*:"
+  - "\\b(?:reviewed|highlighted|spotlighted|recommended) (?:for|by|as)\\b"
+  - "\\bhow to (?:save|choose|switch|reduce|lower|find|get|buy|invest)\\b"
+  - "\\bbusiness energy (?:bills?|suppliers?|comparison)\\b"
+  - "\\bwho'?s who\\b"
+  - "\\bfor leadership in\\b"
+  - "\\bhonou?rs? and interviews\\b"
+  # roundups, newsletters, consumer price pages, seasonal fluff
+  - "\\byou (?:may|might) have missed\\b"
+  - "\\b(?:weekly|daily|morning|evening) (?:roundup|recap|briefing|newsletter|digest)\\b"
+  - "\\b(?:week|year) in review\\b"
+  - "\\b(?:price|prices) of (?:gold|silver|platinum|palladium|copper|bitcoin)(?: today)?\\b"
+  - "\\bbest places to buy\\b"
+  - "^(?!.*\\b(?:outages?|blackouts?|storm|grid|blizzard|freeze)\\b).*\\b(?:christmas|santa claus|santa)\\b"
+  # jobs / careers advice
+  - "\\b(?:six-figure|high-paying|top-paying|best-paying|highest-paying)\\b"
+  - "\\bjobs? (?:in|for) 20\\d\\d\\b"
+  - "\\bhow to qualify\\b"
+  # sports (company names like Nikola also belong to teams and players)
+  - "\\b(?:nba|nfl|nhl|mlb|ncaa|wnba|nuggets|warriors|jokic|touchdown|quarterback|halftime|super bowl|world series|stanley cup|premier league)\\b"
   # more quote / chart / index / boilerplate pages
   - "\\bprice and quote\\b"
   - "\\badvanced charts?\\b"
