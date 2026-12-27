@@ -777,6 +777,7 @@ sources:
     enabled: false    # Yahoo rate-limits GitHub servers (429); covered by yahoo_energy_gn
 
   - id: yahoo_energy_gn
+    enabled: false    # turned off to reduce noise; delete this line to restore
     name: Yahoo Finance
     group: News Outlet
     type: google_news
@@ -818,6 +819,7 @@ sources:
 
   # Forbes has no working public energy feed → Google News
   - id: forbes_energy_gn
+    enabled: false    # turned off to reduce noise; delete this line to restore
     name: Forbes
     group: News Outlet
     type: google_news
@@ -922,6 +924,7 @@ sources:
   # Company newsrooms (everything they publish is relevant)
   # ── Company newsrooms (news published only on the company's own website, e.g. Ørsted) ──
   - id: newsrooms_eu_power_gn
+    enabled: false    # turned off to reduce noise; delete this line to restore
     name: Company newsrooms
     group: Company IR
     type: google_news
@@ -932,6 +935,7 @@ sources:
     interval_minutes: 30
 
   - id: newsrooms_oil_majors_gn
+    enabled: false    # turned off to reduce noise; delete this line to restore
     name: Company newsrooms
     group: Company IR
     type: google_news
@@ -942,6 +946,7 @@ sources:
     interval_minutes: 30
 
   - id: newsrooms_equipment_gn
+    enabled: false    # turned off to reduce noise; delete this line to restore
     name: Company newsrooms
     group: Company IR
     type: google_news
@@ -952,6 +957,7 @@ sources:
     interval_minutes: 30
 
   - id: newsrooms_na_power_gn
+    enabled: false    # turned off to reduce noise; delete this line to restore
     name: Company newsrooms
     group: Company IR
     type: google_news
@@ -962,6 +968,7 @@ sources:
     interval_minutes: 30
 
   - id: newsrooms_mining_gn
+    enabled: false    # turned off to reduce noise; delete this line to restore
     name: Company newsrooms
     group: Company IR
     type: google_news
@@ -972,6 +979,7 @@ sources:
     interval_minutes: 30
 
   - id: bp_newsroom_gn
+    enabled: false    # turned off to reduce noise; delete this line to restore
     name: bp
     group: Company IR
     type: google_news
@@ -981,6 +989,7 @@ sources:
     interval_minutes: 30
 
   - id: shell_newsroom_gn
+    enabled: false    # turned off to reduce noise; delete this line to restore
     name: Shell
     group: Company IR
     type: google_news
