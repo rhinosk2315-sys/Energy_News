@@ -31,7 +31,7 @@ from bs4 import BeautifulSoup
 from dateutil import parser as dateparser
 
 from learning import Learned
-from preview import add_previews
+from preview import add_previews, clean_summary
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config"
@@ -710,7 +710,8 @@ def main() -> int:
                 "id": make_id(it["url"], it["title"]),
                 "title": it["title"][:400],
                 "url": it["url"],
-                "summary": it["summary"][:summary_chars],
+                "summary": it["summary"][:summary_chars],     # left as published: used for tagging
+                **({"preview": p} if (p := clean_summary(it["summary"], summary_chars)) else {}),
                 "source": src["id"],
                 "publisher": it["publisher"],
                 "group": src.get("group", "Other"),
@@ -791,6 +792,8 @@ def main() -> int:
                        and (via_rules or not src.get("require_match", True) or src.get("energy_feed")))
             tk = title_key(c["title"])
             existing = by_id.get(c["id"]) or by_title.get(tk)
+            if existing and c.get("summary") and len(c.get("preview", "")) > len(existing.get("preview", "")):
+                existing["preview"] = c["preview"]     # cleaned from the full text, so more complete
             if teaches and not existing:   # only releases that are new this run (feeds re-list old ones)
                 learnable.append((c, subs[0], not via_rules))   # weak evidence when no specific rule matched
             if existing:
@@ -837,6 +840,11 @@ def main() -> int:
     items = items[: settings.get("max_items", 25000)]
     for it in items:
         it.pop("_fresh", None)
+    for it in items:      # headlines stored before the clean-up existed
+        if it.get("summary") and "preview" not in it:
+            p = clean_summary(it["summary"], summary_chars)
+            if p:
+                it["preview"] = p
     print(f"previews added: {add_previews(items, settings)}")
 
     sources_meta = [{"id": s["id"], "name": s["name"], "group": s.get("group", "Other")} for s in sources]

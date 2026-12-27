@@ -25,6 +25,35 @@ BOILER = re.compile(r"cookie|subscribe|sign up|javascript|all rights reserved|pl
 DATELINE = re.compile(r"^.{0,80}?/\s*(?:ACCESS ?Newswire|ACCESSWIRE|CNW|PRNewswire|GLOBE NEWSWIRE)\s*/(?:[^/]{0,40}\d{4}\s*/)?\s*", re.I)
 
 
+# Press-release clutter that pushes the news out of the two lines shown on a card.
+CLUTTER = re.compile(r"Newswire\s*/|\bis pleased\b|\bWKN\b|\((?:CSE|TSX|TSXV|OTCQB|OTCQX|ASX|NYSE|Nasdaq|NASDAQ)\s*:")
+_PLACE_DATE = re.compile(r"^[A-Z][^()]{0,70}?(?:January|February|March|April|May|June|July|August|September|October|"
+                         r"November|December|(?:Jan|Feb|Mar|Apr|Aug|Sept?|Oct|Nov|Dec)\.?)\s+\d{1,2},\s+\d{4}\s*(?:\([^)]*\))?\s*(?:--|[-–—/:])+\s*")
+_BRACKETS = re.compile(r"\s*\((?=[^()]*(?:[\"“”]|(?:CSE|TSX|TSX-?V|OTC\w*|ASX|NYSE|Nasdaq|NASDAQ|AIM|LSE|Frankfurt|FSE|WKN|ISIN)"
+                       r"\s*:))[^()]*\)")
+
+
+def tidy(t: str) -> str:
+    """Drop datelines, ticker lists and ("the Company") definitions; "is pleased to announce" -> "announces"."""
+    t = DATELINE.sub("", re.sub(r"\s+", " ", t).strip())
+    t = _PLACE_DATE.sub("", t).lstrip(" -–—:/")
+    t = _BRACKETS.sub("", t)
+    t = re.sub(r"\b(?:is|are) (?:very )?(?:pleased|proud|excited) to (announce|report|provide)\b", r"\1s", t)
+    return re.sub(r"\s+([,.;:])", r"\1", t).strip()
+
+
+# London Stock Exchange links carry only the ticker. Add names here to show them on those cards.
+LSE_NAMES = {"ARK": "Arkle Resources"}
+
+
+def clean_summary(summary: str, limit: int) -> str:
+    """A tidier copy of a cluttered press-release summary, or "" if it needs no change."""
+    if not CLUTTER.search(summary) and not DATELINE.search(summary):
+        return ""
+    t = tidy(summary)
+    return t if len(t) <= limit else t[:limit].rsplit(" ", 1)[0] + "…"
+
+
 class RateLimited(Exception):
     pass
 
@@ -56,9 +85,10 @@ def real_url(gn_url: str, session, timeout: int) -> str:
 
 def company_from_url(url: str) -> str:
     """Investegate links name the company; London Stock Exchange links carry its ticker."""
-    m = re.search(r"londonstockexchange\.com/news-article/([A-Z0-9.]{2,6})/", url)
+    m = re.search(r"londonstockexchange\.com/(?:[a-z]{2}/)?(?:news-article|news/article)/([A-Za-z0-9.]{2,6})/", url)
     if m:
-        return f"LSE: {m.group(1).rstrip('.')}"
+        tk = m.group(1).rstrip(".").upper()
+        return f"{LSE_NAMES[tk]} (LSE: {tk})" if tk in LSE_NAMES else f"LSE: {tk}"
     m = re.search(r"investegate\.co\.uk/announcement/[^/]+/([a-z0-9\-]+?)--([a-z0-9.]+)/", url, re.I)
     if not m:
         return ""
@@ -71,14 +101,18 @@ def _key(s: str) -> str:
 
 def describe(html: str, title: str, limit: int) -> str:
     soup = BeautifulSoup(html, "html.parser")
-    texts = []
+    meta = []
     for sel in ('meta[property="og:description"]', 'meta[name="description"]'):
         n = soup.select_one(sel)
         if n and n.get("content"):
-            texts.append(n["content"])
-    texts += [p.get_text(" ", strip=True) for p in soup.select("article p, main p")[:12]]
+            meta.append(n["content"])
+    body = [p.get_text(" ", strip=True) for p in soup.select("p")[:40]]
+    # a release's opening paragraph says the most; then the page's own description; then the article text
+    lead = [t for t in body if re.search(r"Newswire|\bpleased to\b|\bannounce[sd]?\b|\btoday\b", t) and len(t) > 100]
+    texts = lead[:2] + meta + [p.get_text(" ", strip=True) for p in soup.select("article p, main p")[:12]]
+    texts.sort(key=lambda t: t.rstrip().endswith(("...", "…")))      # cut-off descriptions last
     for t in texts:
-        t = DATELINE.sub("", re.sub(r"\s+", " ", t).strip())
+        t = tidy(t)
         # skip short lines, repeats of the headline and cookie / sign-up boilerplate
         if len(t) < 60 or _key(t).startswith(_key(title)) and len(t) < len(title) + 40:
             continue
@@ -96,10 +130,17 @@ def add_previews(items: list, settings: dict, session=None, pause: float = 2.0) 
         session.headers["User-Agent"] = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
                                          "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
     for i in items:       # redo previews saved before gate text was recognised
-        if BOILER.search(i.get("preview", "")):
+        if BOILER.search(i.get("preview", "")) or CLUTTER.search(i.get("preview", "")):
             del i["preview"]
+            i["preview_redo"] = True
+    for i in items:       # fill blanks from saved links, without fetching anything again
+        if i.get("preview_url") and (not i.get("preview") or i["preview"].startswith("LSE: ")):
+            company = company_from_url(i["preview_url"])
+            if company:
+                i["preview"] = company
     todo = [i for i in items if "news.google.com" in i.get("url", "") and not i.get("summary")
-            and "preview" not in i and i.get("preview_fails", 0) < 3 and i.get("publisher") not in SKIP][:budget]
+            and "preview" not in i and i.get("preview_fails", 0) < 3 and i.get("publisher") not in SKIP]
+    todo = sorted(todo, key=lambda i: not i.get("preview_redo"))[:budget]     # cluttered ones first
     added, start = 0, time.time()
     for it in todo:
         if time.time() - start > 90:
@@ -119,6 +160,7 @@ def add_previews(items: list, settings: dict, session=None, pause: float = 2.0) 
             except requests.RequestException:
                 pass
             it["preview"] = " · ".join(x for x in (company, text) if x)
+            it.pop("preview_redo", None)
             added += bool(it["preview"])
         except RateLimited:
             print("previews: Google News asked us to slow down; stopping until the next run")
