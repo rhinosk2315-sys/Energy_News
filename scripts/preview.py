@@ -14,8 +14,15 @@ import urllib.parse
 import requests
 from bs4 import BeautifulSoup
 
-# Paywalled outlets: their pages are not read.
-SKIP = ("Bloomberg", "WSJ", "Financial Times", "New York Times", "Barron's", "The Economist")
+# Paywalled outlets, and ones that refuse automated reading: their pages are not read.
+SKIP = ("Reuters", "Bloomberg", "WSJ", "Financial Times", "New York Times", "Barron's", "The Economist")
+
+
+# Legal gates, cookie banners and the like: not a description of the story.
+BOILER = re.compile(r"cookie|subscribe|sign up|javascript|all rights reserved|please declare|I confirm I am|"
+                    r"for personal use|terms of use|disclaimer", re.I)
+# Wire datelines ("TORONTO, ON / ACCESS Newswire / December 26, 2026 /") use up the preview space.
+DATELINE = re.compile(r"^.{0,80}?/\s*(?:ACCESS ?Newswire|ACCESSWIRE|CNW|PRNewswire|GLOBE NEWSWIRE)\s*/(?:[^/]{0,40}\d{4}\s*/)?\s*", re.I)
 
 
 class RateLimited(Exception):
@@ -48,7 +55,10 @@ def real_url(gn_url: str, session, timeout: int) -> str:
 
 
 def company_from_url(url: str) -> str:
-    """Investegate links name the company: /announcement/rns/arkle-resources--ark/..."""
+    """Investegate links name the company; London Stock Exchange links carry its ticker."""
+    m = re.search(r"londonstockexchange\.com/news-article/([A-Z0-9.]{2,6})/", url)
+    if m:
+        return f"LSE: {m.group(1).rstrip('.')}"
     m = re.search(r"investegate\.co\.uk/announcement/[^/]+/([a-z0-9\-]+?)--([a-z0-9.]+)/", url, re.I)
     if not m:
         return ""
@@ -68,11 +78,11 @@ def describe(html: str, title: str, limit: int) -> str:
             texts.append(n["content"])
     texts += [p.get_text(" ", strip=True) for p in soup.select("article p, main p")[:12]]
     for t in texts:
-        t = re.sub(r"\s+", " ", t).strip()
+        t = DATELINE.sub("", re.sub(r"\s+", " ", t).strip())
         # skip short lines, repeats of the headline and cookie / sign-up boilerplate
         if len(t) < 60 or _key(t).startswith(_key(title)) and len(t) < len(title) + 40:
             continue
-        if re.search(r"cookie|subscribe|sign up|javascript|all rights reserved", t, re.I):
+        if BOILER.search(t):
             continue
         return t if len(t) <= limit else t[:limit].rsplit(" ", 1)[0] + "…"
     return ""
@@ -85,6 +95,9 @@ def add_previews(items: list, settings: dict, session=None, pause: float = 2.0) 
         session = requests.Session()
         session.headers["User-Agent"] = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
                                          "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
+    for i in items:       # redo previews saved before gate text was recognised
+        if BOILER.search(i.get("preview", "")):
+            del i["preview"]
     todo = [i for i in items if "news.google.com" in i.get("url", "") and not i.get("summary")
             and "preview" not in i and i.get("preview_fails", 0) < 3 and i.get("publisher") not in SKIP][:budget]
     added, start = 0, time.time()
