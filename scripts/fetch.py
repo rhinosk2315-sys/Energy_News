@@ -31,6 +31,7 @@ from bs4 import BeautifulSoup
 from dateutil import parser as dateparser
 
 from learning import Learned
+from preview import add_previews
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config"
@@ -836,6 +837,7 @@ def main() -> int:
     items = items[: settings.get("max_items", 25000)]
     for it in items:
         it.pop("_fresh", None)
+    print(f"previews added: {add_previews(items, settings)}")
 
     sources_meta = [{"id": s["id"], "name": s["name"], "group": s.get("group", "Other")} for s in sources]
     out = {
