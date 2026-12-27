@@ -1063,6 +1063,7 @@ sources:
     interval_minutes: 60
 
   - id: asia_india_gn
+    enabled: false    # turned off to reduce noise; delete this line to restore
     name: Economic Times (India)
     group: "Regional: Asia-Pacific"
     type: google_news
@@ -1074,7 +1075,7 @@ sources:
     name: Business Times (Singapore)
     group: "Regional: Asia-Pacific"
     type: google_news
-    query: '(site:businesstimes.com.sg OR site:theedgemalaysia.com) (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen)'
+    query: 'site:businesstimes.com.sg (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen)'
     require_match: true
     publisher_from_feed: true
     interval_minutes: 60
@@ -1108,6 +1109,7 @@ sources:
 
   # Middle East & Africa
   - id: mea_zawya_gn
+    enabled: false    # turned off to reduce noise; delete this line to restore
     name: Zawya
     group: "Regional: Middle East & Africa"
     type: google_news

@@ -17,6 +17,9 @@ google_news:
 # Publishers dropped everywhere, including headlines already stored (case-insensitive, partial match on the
 # publisher name shown on each card, e.g. "Motley Fool" also covers "The Motley Fool").
 exclude_publishers:
+  - "Economic Times"
+  - "Zawya"
+  - "The Edge Malaysia"
   - "Hacker News"
   - "Proactive Investors"
   - "Kalkine"
