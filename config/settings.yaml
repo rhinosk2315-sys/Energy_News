@@ -88,6 +88,14 @@ exclude_url_patterns:
 # Headlines matching any of these (case-insensitive) are dropped everywhere.
 # Mostly paid market-research "reports" that flood the wires.
 exclude_patterns:
+  # company careers pages ("Renewable Energy Project Manager (Richmond) Job Details")
+  - "\\bjob (?:details|description)\\b"
+  # stock speculation aimed at investors ("What Investors Got Wrong About ... Before The Drop")
+  - "\\bwhat (?:[\\w'’-]+ )?investors (?:[\\w'’-]+ )?(?:got wrong|get wrong|missed|are missing|miss|overlook(?:ed)?)\\b"
+  - "\\binvestors (?:missed|got wrong|are screening|are hoping)\\b"
+  - "\\bbefore the (?:drop|fall|plunge|selloff|sell-off|rally|surge)\\s*$"
+  # sports stories that borrow energy words ("Hottest Sport for Girls ... Gold Rush")
+  - "\\b(?:hottest|fastest[- ]growing|youth|women'?s|girls'?) sports?\\b"
   - "researchandmarkets"
   - "market research future"
   - "market size"
