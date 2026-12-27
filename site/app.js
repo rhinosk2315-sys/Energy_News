@@ -87,7 +87,7 @@
       for (const id of tagIds) { for (const p of id.split("/")) { tags.add(slug(p)); } tags.add(slug(NAMES[id] || id)); }
       return Object.assign(it, {
         _t: Date.parse(it.published),
-        _hay: (it.title + " " + (it.summary || it.preview || "") + " " + it.publisher + " " + (it.tickers || []).join(" ")).toLowerCase(),
+        _hay: (it.title + " " + (it.summary || "") + " " + (it.preview || "") + " " + it.publisher + " " + (it.tickers || []).join(" ")).toLowerCase(),
         _tags: [...tags],
         _tk: (it.tickers || []).map(t => t.toLowerCase()),
       });
@@ -182,7 +182,7 @@
     return `<article class="card">
       <div class="meta"><span class="pub">${esc(it.publisher)}</span>${grp ? `<span class="grp">${grp}</span>` : ""}<span>${timeLabel(it._t)}</span></div>
       <h2><a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">${hl(it.title)}</a></h2>
-      ${it.summary || it.preview ? `<p class="sum">${hl(it.summary || it.preview)}</p>` : ""}
+      ${it.preview || it.summary ? `<p class="sum">${hl(it.preview || it.summary)}</p>` : ""}
       <div class="tags">${tags.join("")}</div></article>`;
   }
 
