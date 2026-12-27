@@ -20,7 +20,7 @@ SKIP = ("Reuters", "Bloomberg", "WSJ", "Financial Times", "New York Times", "Bar
 
 # Legal gates, cookie banners and the like: not a description of the story.
 BOILER = re.compile(r"cookie|subscribe|sign up|javascript|all rights reserved|please declare|I confirm I am|"
-                    r"for personal use|terms of use|disclaimer", re.I)
+                    r"for personal use|terms of use|disclaimer|is pleased to provide", re.I)
 # Wire datelines ("TORONTO, ON / ACCESS Newswire / December 26, 2026 /") use up the preview space.
 DATELINE = re.compile(r"^.{0,80}?/\s*(?:ACCESS ?Newswire|ACCESSWIRE|CNW|PRNewswire|GLOBE NEWSWIRE)\s*/(?:[^/]{0,40}\d{4}\s*/)?\s*", re.I)
 
@@ -107,8 +107,12 @@ def add_previews(items: list, settings: dict, session=None, pause: float = 2.0) 
         try:
             url = real_url(it["url"], session, 10)
             company = company_from_url(url)
+            it["preview_url"] = url           # publisher link, for checking a bad preview
             text = ""
             try:
+                # the London Stock Exchange shows a legal notice instead of the announcement: do not read it
+                if "londonstockexchange.com" in url:
+                    raise requests.RequestException()
                 r = session.get(url, timeout=10)
                 if r.ok and "html" in r.headers.get("content-type", ""):
                     text = describe(r.text[:600000], it["title"], settings.get("summary_chars", 240))
