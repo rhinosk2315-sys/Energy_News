@@ -1,5 +1,6 @@
 # General settings for the collector.
 retention_days: 30        # headlines older than this are deleted on every run
+preview_per_run: 10       # headline previews fetched per run for Google News items (0 = off)
 max_items: 25000          # hard cap on stored headlines (newest kept)
 summary_chars: 240        # summary text kept per headline (used for search)
 request_timeout: 25       # seconds per feed request
