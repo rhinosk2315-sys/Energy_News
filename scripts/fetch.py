@@ -301,6 +301,18 @@ NEWS_VERB_RE = re.compile(
     r"announces?|reports?|declares?|completes?|acquires?|signs?|raises?|launches?)\b", re.I)
 
 
+# A title that is only a company's legal name ("Vista Energy Argentina SAU") is a profile page, not a headline.
+LEGAL_END_RE = re.compile(r"(?:\s|,)(?:SAU|S\.A\.U\.|SA|S\.A\.|Inc\.?|Corp\.?|Corporation|Ltd\.?|Limited|LLC|LP|L\.P\.|"
+                          r"plc|PLC|AG|ASA|N\.V\.|NV|GmbH|SpA)$")
+EVENT_RE = re.compile(r"\b(?:acqui\w*|merg\w*|clos\w*|purchas\w*|sale|sells?|deal|agreement|joins?|invest\w*|appoint\w*|"
+                      r"update|results|award\w*|to|by|takes?|enters?|forms?|offer\w*|stake)\b", re.I)
+
+
+def is_bare_name(title: str) -> bool:
+    return (len(title.split()) <= 8 and bool(LEGAL_END_RE.search(title))
+            and not NEWS_VERB_RE.search(title) and not EVENT_RE.search(title))
+
+
 def is_low_content(title: str) -> bool:
     words = re.findall(r"[^\W_][\w'’&.\-/+]*", title)
     return len(words) <= 3 and not re.search(r"[\d%$£€₹]", title) and not NEWS_VERB_RE.search(title)
@@ -727,7 +739,7 @@ def main() -> int:
                 pub = parse_iso(c["published"])
             except Exception:
                 continue
-            if pub < cutoff or excl.search(c["title"]) or url_excl.search(c.get("url") or "") or pub_blocked(c.get("publisher"), c["title"]) or is_low_content(c["title"]):
+            if pub < cutoff or excl.search(c["title"]) or url_excl.search(c.get("url") or "") or pub_blocked(c.get("publisher"), c["title"]) or is_low_content(c["title"]) or is_bare_name(c["title"]):
                 continue
             if english_only and not is_english(c["title"] + " " + c.get("summary", "")):
                 continue
