@@ -91,6 +91,25 @@ exclude_url_patterns:
 # Headlines matching any of these (case-insensitive) are dropped everywhere.
 # Mostly paid market-research "reports" that flood the wires.
 exclude_patterns:
+  # stock data pages ("Plug Power Inc. (PLUG) Financials")
+  - "(?:\\([A-Z0-9.:]{1,10}\\)|\\b(?:inc|corp|ltd|plc|co)\\.?) financials(?:\\s*[-|].*)?$"
+  # investment-product promotions ("... Its Top Gold IRA Company Going Into 2027")
+  - "\\b(?:gold|silver|precious metals?) iras?\\b"
+  - "\\bnames? .{1,60}\\bits (?:top|best)\\b"
+  # video and audio links
+  - "^(?:watch|listen)\\b"
+  - "[\\[(](?:video|podcast)[\\])]"
+  - "\\|\\s*(?:video|podcast)\\s*$"
+  # consumer product promotions that only mention a metal or energy word ("Custom-Designed Aluminium Pergolas")
+  - "\\b(?:pergolas?|gazebos?|awnings?|patio|outdoor living|home decor|furniture|cookware|golf carts?)\\b"
+  - "\\bcustom[- ](?:designed|made|built)\\b"
+  - "^(?:rethinking|reimagining|elevat(?:e|ing)|transform(?:ing)? your|upgrad(?:e|ing) your|discover(?:ing)?)\\b"
+  - "\\bfrom showroom\\b|\\bsolar home systems\\b"
+  # company landing pages, not articles ("IG Seismic Services plc Company News", "Serica Energy (SER) RNS Announcements")
+  - "\\bcompany news\\s*$"
+  - "\\b(?:ASX|RNS) announcements\\s*$"
+  - "\\bpress release news\\s*$"
+  - "\\bprojects overview\\s*$"
   # company careers pages ("Renewable Energy Project Manager (Richmond) Job Details")
   - "\\bjob (?:details|description)\\b"
   # stock speculation aimed at investors ("What Investors Got Wrong About ... Before The Drop")
