@@ -20,7 +20,9 @@ SKIP = ("Reuters", "Bloomberg", "WSJ", "Financial Times", "New York Times", "Bar
 
 # Legal gates, cookie banners and the like: not a description of the story.
 BOILER = re.compile(r"cookie|subscribe|sign up|javascript|all rights reserved|please declare|I confirm I am|"
-                    r"for personal use|terms of use|disclaimer|is pleased to provide", re.I)
+                    r"for personal use|terms of use|disclaimer|is pleased to provide|"
+                    r"PR and IR tools|communications? needs|jobs (?:in .{1,40} )?on rigzone|engineering jobs|"
+                    r"comprehensive details of regulatory|deemed to constitute inside information", re.I)
 # Wire datelines ("TORONTO, ON / ACCESS Newswire / December 26, 2026 /") use up the preview space.
 DATELINE = re.compile(r"^.{0,80}?/\s*(?:ACCESS ?Newswire|ACCESSWIRE|CNW|PRNewswire|GLOBE NEWSWIRE)\s*/(?:[^/]{0,40}\d{4}\s*/)?\s*", re.I)
 
