@@ -615,6 +615,7 @@ def main() -> int:
                 _sub["exclude"] = list(_sub.get("exclude") or []) + list(_extra)
     sources = [s for s in load_yaml("sources.yaml").get("sources", []) if s.get("enabled", True)]
     src_by_id = {s["id"]: s for s in sources}
+    off_ids = {s["id"] for s in load_yaml("sources.yaml").get("sources", []) if not s.get("enabled", True)}
     companies = load_yaml("companies.yaml") if (CONFIG / "companies.yaml").exists() else {}
     excl = re.compile("|".join(settings.get("exclude_patterns") or ["$^"]), re.I)
     url_excl = re.compile("|".join(settings.get("exclude_url_patterns") or ["$^"]), re.I)
@@ -729,6 +730,8 @@ def main() -> int:
             if pub < cutoff or excl.search(c["title"]) or url_excl.search(c.get("url") or "") or pub_blocked(c.get("publisher"), c["title"]) or is_low_content(c["title"]):
                 continue
             if english_only and not is_english(c["title"] + " " + c.get("summary", "")):
+                continue
+            if c["source"] in off_ids:   # stored headlines from sources that have been turned off
                 continue
             src = src_by_id.get(c["source"], {})
             if (src.get("allowed_only") and allowed_pubs
