@@ -91,6 +91,13 @@ exclude_url_patterns:
 # Headlines matching any of these (case-insensitive) are dropped everywhere.
 # Mostly paid market-research "reports" that flood the wires.
 exclude_patterns:
+  # company profile, share price and press-release index pages
+  - "\\bpress releases\\s*\\|"
+  - "\\bbreaking news and press releases\\b"
+  - "^news from .{3,80}\\b(?:inc|corp|ltd|llc|lp|plc|corporation)\\b"
+  - "\\bcompany (?:&|and) people\\b"
+  - "\\bshare price\\s*$"
+  - "\\bsummary - ft\\.com\\b"
   # stock data pages ("Plug Power Inc. (PLUG) Financials")
   - "(?:\\([A-Z0-9.:]{1,10}\\)|\\b(?:inc|corp|ltd|plc|co)\\.?) financials(?:\\s*[-|].*)?$"
   # investment-product promotions ("... Its Top Gold IRA Company Going Into 2027")
