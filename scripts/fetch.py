@@ -314,6 +314,21 @@ def is_bare_name(title: str) -> bool:
             and not NEWS_VERB_RE.search(title) and not EVENT_RE.search(title))
 
 
+# Bloomberg topic and company-profile pages have bare names as titles ("Oil and Gas Field Services").
+# A real headline has a number, punctuation, a linking word or a verb.
+HEADLINE_RE = re.compile(
+    r"[\d$%£€:;?!\"“”‘]|\b(?:as|to|on|after|amid|over|in|from|with|says?|said|will|is|are|be|may|could|"
+    r"cuts?|buys?|sells?|hits?|wins?|falls?|rises?|jumps?|surges?|slumps?|lifts?|boosts?|halts?|sees?|faces?|"
+    r"gets?|adds?|ends?|peaks?|stalls?|grows?|shrinks?|rebounds?|extends?|agrees?|weighs?|seeks?|plans?|"
+    r"posts?|gains?|drops?|climbs?|soars?|tumbles?|slides?|warns?|beats?|misses?|taps?|eyes?|unveils?|"
+    r"opens?|shuts?|bids?|sues?|delays?|cancels?|rejects?|restarts?|signs?|raises?|launches?|acquires?|"
+    r"announces?|reports?|completes?|names?|hires?|holds?|keeps?|nears?|explores?|files?)\b", re.I)
+
+
+def is_bloomberg_page(publisher: str, title: str) -> bool:
+    return (publisher or "").startswith("Bloomberg") and not HEADLINE_RE.search(title)
+
+
 def is_low_content(title: str) -> bool:
     words = re.findall(r"[^\W_][\w'’&.\-/+]*", title)
     return len(words) <= 3 and not re.search(r"[\d%$£€₹]", title) and not NEWS_VERB_RE.search(title)
@@ -742,6 +757,8 @@ def main() -> int:
             except Exception:
                 continue
             if pub < cutoff or excl.search(c["title"]) or url_excl.search(c.get("url") or "") or pub_blocked(c.get("publisher"), c["title"]) or is_low_content(c["title"]) or is_bare_name(c["title"]):
+                continue
+            if is_bloomberg_page(c.get("publisher"), c["title"]):
                 continue
             if english_only and not is_english(c["title"] + " " + c.get("summary", "")):
                 continue
