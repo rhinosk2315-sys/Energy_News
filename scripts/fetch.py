@@ -31,7 +31,7 @@ from bs4 import BeautifulSoup
 from dateutil import parser as dateparser
 
 from learning import Learned
-from preview import add_previews, clean_summary
+from preview import add_previews, clean_summary, expand_title
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config"
@@ -715,6 +715,9 @@ def main() -> int:
     for c in candidates:   # stored RBC links that were saved as relative addresses
         if str(c.get("url", "")).startswith("News.aspx"):
             c["url"] = "https://www.rbcrichardsonbarr.com/IndustryResearch/" + c["url"]
+    for c in candidates:   # finish Google News headlines cut short, from publisher links saved earlier
+        if c.get("preview_url") and "news.google.com" in c.get("url", ""):
+            c["title"] = expand_title(c["title"], c["preview_url"])
     status = []
     for src, items, err, ms in results:
         for it in items:

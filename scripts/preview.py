@@ -101,6 +101,168 @@ def _key(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", s.lower())
 
 
+# Google News shortens long wire headlines mid-title ("... at Cape"); the publisher link it
+# wraps usually keeps the full headline in its URL slug. Rebuild the missing end only when
+# the headline is an exact prefix of the slug, so a shortened or unrelated link is ignored.
+_SMALL_WORDS = set("a an the and but or nor for so yet as at by in of on per to up via with from into over after amid".split())
+_ACRONYMS = {
+    "ai": "AI", "ev": "EV", "evs": "EVs", "mw": "MW", "gw": "GW", "kw": "KW", "kwh": "kWh",
+    "mwh": "MWh", "gwh": "GWh", "mmbtu": "MMBtu", "mmtpa": "MMtpa", "mtpa": "Mtpa", "bess": "BESS",
+    "hdpe": "HDPE", "lng": "LNG", "lpg": "LPG", "ccs": "CCS", "ccus": "CCUS", "co2": "CO2",
+    "rng": "RNG", "smr": "SMR", "smrs": "SMRs", "mmr": "MMR", "pv": "PV", "csp": "CSP", "ppa": "PPA",
+    "ppas": "PPAs", "vpp": "VPP", "der": "DER", "ders": "DERs", "ems": "EMS", "scada": "SCADA",
+    "it": "IT", "ot": "OT", "ceo": "CEO", "cfo": "CFO", "coo": "COO", "cto": "CTO", "sec": "SEC",
+    "ftc": "FTC", "doe": "DOE", "epa": "EPA", "ferc": "FERC", "nrc": "NRC", "eia": "EIA", "iea": "IEA",
+    "opec": "OPEC", "nyse": "NYSE", "nasdaq": "NASDAQ", "tsx": "TSX", "tsxv": "TSXV", "lse": "LSE",
+    "asx": "ASX", "jse": "JSE", "ercot": "ERCOT", "pjm": "PJM", "miso": "MISO", "caiso": "CAISO",
+    "iso": "ISO", "rto": "RTO", "puc": "PUC", "psc": "PSC", "epc": "EPC", "irr": "IRR", "npv": "NPV",
+    "cagr": "CAGR", "ebitda": "EBITDA", "eps": "EPS", "etf": "ETF", "ipo": "IPO", "spac": "SPAC",
+    "llc": "LLC", "lp": "LP", "plc": "PLC", "us": "US", "uk": "UK", "eu": "EU", "usd": "USD",
+    "aud": "AUD", "cad": "CAD", "eur": "EUR", "gbp": "GBP", "nzd": "NZD", "jpy": "JPY", "cny": "CNY",
+    "cueq": "CuEq", "au": "Au", "ag": "Ag", "cu": "Cu", "zn": "Zn", "pb": "Pb", "mo": "Mo",
+    "u3o8": "U3O8", "ni": "NI", "ppb": "ppb", "ppm": "ppm", "km": "km", "kg": "kg", "pdu": "PDU",
+    "pdus": "PDUs", "bfa": "BFA", "nxp": "NXP", "abb": "ABB", "sk": "SK",
+}
+# Words that are complete when a publisher cuts a slug at its URL length limit.
+_SHORT_WORDS = set(_ACRONYMS) | set("""a an and are as at be by do for from gas get has have how in into is it its
+key last low new next oil old one our out pay per plan put set the top two up use via was who why will with
+year your deal loan fund cash debt rate cost grid coal wind gold mine data tech firm role week time best more
+most high case code drop edge face fact fail fair fall farm fast file fill find fine fire five flat flow food
+form four free fuel full gain game gate gear give goal goes gone good grow gulf half hall hand hard harm head
+hear heat held help here high hill hire hold hole home hope host hour huge idea inch info iron item join jump
+just keep kept kick kind king lack lake land lane late lead left less life lift like line link list live load
+long look loss lost made mail main make many mark mass plant power solar water clean energy share stock market
+group index fund trust corp inc ltd plc llc lp ag sa nv asa""".split())
+
+
+def _slug_core(url: str) -> str:
+    """The headline-bearing part of a publisher link, without ids, dates and extensions."""
+    try:
+        path = urllib.parse.urlsplit(url or "").path
+    except Exception:
+        return ""
+    seg = urllib.parse.unquote(path.rstrip("/").rsplit("/", 1)[-1])
+    seg = re.sub(r"\.(?:html?|php|aspx?|shtml|iframe)$", "", seg, flags=re.I)
+    seg = re.sub(r",[a-z]{0,2}\d{5,}$", "", seg, flags=re.I)                       # Cision: ...,c4438248
+    seg = re.sub(r"-\d{1,2}-(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)-\d{4}-\d+-article$",
+                 "", seg, flags=re.I)                                              # Rigzone: -28-dec-2026-185409-article
+    seg = re.sub(r"-\d{4}-\d{2}-\d{2}$", "", seg)                                  # Mining Weekly: -2026-12-14
+    seg = re.sub(r"-(?=[a-f0-9]*\d)[a-f0-9]{6,}$", "", seg, flags=re.I)            # MFN: -d48ddcaa
+    seg = re.sub(r"-\d{5,}$", "", seg)                                             # Newswire ids
+    seg = re.sub(r"-(?=[a-z0-9]*\d)(?=[a-z0-9]*[a-z])[a-z0-9]{7,}$", "", seg, flags=re.I)  # Market Index
+    return seg
+
+
+def _cap_style(title: str) -> str:
+    letters = [c for c in title if c.isalpha()]
+    if letters and sum(c.isupper() for c in letters) / len(letters) >= 0.8:
+        return "upper"
+    words = re.findall(r"[A-Za-z][A-Za-z'’.-]*", title)
+    significant = [w for w in words if w.lower().strip("'’.-") not in _SMALL_WORDS]
+    if len(significant) >= 2 and sum(w[0].isupper() for w in significant) / len(significant) >= 0.6:
+        return "title"
+    return "sentence"
+
+
+def _case_word(w: str, style: str) -> str:
+    if style == "upper":
+        return w.upper()
+    lw = w.lower()
+    if lw in _ACRONYMS:
+        return _ACRONYMS[lw]
+    if style == "title":
+        return lw if lw in _SMALL_WORDS else w[:1].upper() + w[1:].lower()
+    return lw
+
+
+def _number(tokens: list, i: int):
+    """Rebuild a decimal or year range that the slug split with hyphens."""
+    w = tokens[i]
+    if i + 1 < len(tokens) and tokens[i + 1].isdigit():
+        a, b = w, tokens[i + 1]
+        if len(a) == 4 and len(b) == 4 and a[:2] in ("19", "20") and b[:2] in ("19", "20"):
+            return f"{a}-{b}", i + 2
+        if len(b) <= 2:
+            return f"{a}.{b}", i + 2
+    return w, i + 1
+
+
+def _format_tail(tokens: list, style: str) -> str:
+    out, i, n = [], 0, len(tokens)
+    while i < n:
+        w = tokens[i]
+        lw = w.lower()
+        if lw == "u" and i + 1 < n and tokens[i + 1].lower() in ("s", "k"):
+            out.append("U.S." if tokens[i + 1].lower() == "s" else "U.K.")
+            i += 2
+            continue
+        if lw == "ni" and i + 2 < n and tokens[i + 1] == "43" and tokens[i + 2] == "101":
+            out.append("NI 43-101")
+            i += 3
+            continue
+        if lw == "g" and i + 1 < n and tokens[i + 1].lower() == "t":
+            out.append("G/T" if style == "upper" else "g/t")
+            i += 2
+            continue
+        if lw == "s" and out:            # slug renders "Power's" as power-s
+            out[-1] += "'S" if style == "upper" else "'s"
+            i += 1
+            continue
+        if lw == "us" and i + 1 < n and tokens[i + 1].isdigit():
+            num, j = _number(tokens, i + 1)
+            if j < n and tokens[j].lower() in ("million", "billion", "trillion", "thousand", "mn", "bn"):
+                out.append("US$" + num)
+                i = j
+                continue
+        if w.isdigit():
+            num, i = _number(tokens, i)
+            out.append(num)
+            continue
+        m = re.fullmatch(r"(\d+)([a-zA-Z])", w)
+        if m:                            # 45x -> 45X, 48v -> 48V
+            out.append(m.group(1) + m.group(2).upper())
+        else:
+            out.append(_case_word(w, style))
+        i += 1
+    return " ".join(out)
+
+
+def expand_title(title: str, url: str) -> str:
+    """Restore a headline Google News cut short, using the publisher link's slug."""
+    core = _slug_core(url)
+    tokens = [w for w in re.split(r"[-_]+", core) if w]
+    if not tokens:
+        return title
+    # GlobeNewswire cuts its slugs at 180 characters; drop a half-written final word.
+    if len(core) >= 180 and len(tokens[-1]) <= 4 and tokens[-1].lower() not in _SHORT_WORDS \
+            and not tokens[-1].isdigit():
+        tokens.pop()
+        while tokens and tokens[-1].isdigit():
+            tokens.pop()
+    key = _key(title)
+    if len(key) < 12:
+        return title
+    acc, cut = "", None
+    for j, w in enumerate(tokens):
+        acc += _key(w)
+        if len(acc) >= len(key):
+            if acc == key:
+                cut = j + 1
+            break
+    if cut is None or cut >= len(tokens):
+        return title
+    tail = tokens[cut:]
+    if not tail or all(t.isdigit() for t in tail):
+        return title
+    for w in tail:
+        if w.lower() in ("article", "iframe", "amp") or (w.isdigit() and len(w) >= 5):
+            return title
+        if len(w) >= 7 and any(c.isdigit() for c in w) and any(c.isalpha() for c in w):
+            return title
+    tail_text = _format_tail(tail, _cap_style(title))
+    return f"{title.rstrip()} {tail_text}" if tail_text else title
+
+
 def describe(html: str, title: str, limit: int) -> str:
     soup = BeautifulSoup(html, "html.parser")
     meta = []
@@ -136,6 +298,8 @@ def add_previews(items: list, settings: dict, session=None, pause: float = 2.0) 
             del i["preview"]
             i["preview_redo"] = True
     for i in items:       # fill blanks from saved links, without fetching anything again
+        if i.get("preview_url") and "news.google.com" in i.get("url", ""):
+            i["title"] = expand_title(i["title"], i["preview_url"])
         if i.get("preview_url") and (not i.get("preview") or i["preview"].startswith("LSE: ")):
             company = company_from_url(i["preview_url"])
             if company:
@@ -151,6 +315,7 @@ def add_previews(items: list, settings: dict, session=None, pause: float = 2.0) 
             url = real_url(it["url"], session, 10)
             company = company_from_url(url)
             it["preview_url"] = url           # publisher link, for checking a bad preview
+            it["title"] = expand_title(it["title"], url)
             text = ""
             try:
                 # the London Stock Exchange shows a legal notice instead of the announcement: do not read it
