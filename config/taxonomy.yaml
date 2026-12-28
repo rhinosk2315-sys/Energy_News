@@ -100,7 +100,7 @@ sectors:
       - id: coal_steel
         name: Coal, Iron Ore & Steel
         keywords: [coal, thermal coal, met coal, metallurgical coal, coking coal, iron ore, steel, steelmaker*]
-        exclude: [stainless steel appliances]
+        exclude: [stainless steel appliances, 're:hand\W?(?:formed|built|made|crafted|forged|beaten)\W+steel']
       - id: mining_general
         name: Mining (General)
         keywords: [mining, miner, miners, mine, mines, mineral resource*, mineral reserve*, drill results, drilling results, assay*, feasibility study, pre-feasibility, pfs, dfs, preliminary economic assessment, ni 43-101, jorc, exploration program, mining claims, mineral claims, mineral deposit, gold deposit, copper deposit, ore, tailings, open pit, open-pit, underground mine, mill]
