@@ -96,4 +96,21 @@ with tempfile.TemporaryDirectory() as tmp:
     check(fetch.is_low_content("AFRICA ENERGY BANK") and fetch.is_low_content("BP Station Chesieres")
           and not fetch.is_low_content("BP profit jumps") and not fetch.is_low_content("Shell Corena S4 R 46"),
           "low-content rule: bare names dropped, short news headlines kept")
+    check(fetch.expand_title(
+              "Fervo Energy Hits Another Landmark Milestone at Cape",
+              "https://www.globenewswire.com/news-release/2026/12/28/3427720/0/en/fervo-energy-hits-another-landmark-milestone-at-cape-station-declares-commercial-operation-of-geoblocks-2-and-3-ahead-of-schedule.html")
+          == "Fervo Energy Hits Another Landmark Milestone at Cape Station Declares Commercial Operation of Geoblocks 2 and 3 Ahead of Schedule",
+          "truncated Google News headline completed from the publisher link")
+    check(fetch.expand_title(
+              "US$32 Million in Strategic",
+              "https://www.globenewswire.com/news-release/2026/12/24/3427194/0/en/us-32-million-in-strategic-investments-for-a-us-300-million-facility.html")
+          == "US$32 Million in Strategic Investments for a US$300 Million Facility",
+          "restored title keeps title case, decimals and US$ amounts")
+    check(fetch.expand_title("Electric Royalties Closes Acquisition",
+              "https://www.newswire.ca/fr/news-releases/electric-royalties-closes-acquisition-855514018.html")
+          == "Electric Royalties Closes Acquisition" and
+          fetch.expand_title("Perenco Allots Part of Onyx Gas",
+              "https://www.rigzone.com/news/perenco_allots_part_of_onyx_gas-28-dec-2026-185409-article/")
+          == "Perenco Allots Part of Onyx Gas",
+          "complete titles with ids or dates in the link are left alone")
     sys.exit(1 if check.failed else 0)
