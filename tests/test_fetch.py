@@ -113,4 +113,42 @@ with tempfile.TemporaryDirectory() as tmp:
               "https://www.rigzone.com/news/perenco_allots_part_of_onyx_gas-28-dec-2026-185409-article/")
           == "Perenco Allots Part of Onyx Gas",
           "complete titles with ids or dates in the link are left alone")
+    _settings = _y.safe_load(open(fetch.CONFIG / "settings.yaml", encoding="utf-8"))
+    _gx = fetch.re.compile("|".join(_settings.get("exclude_patterns") or []), fetch.re.I)
+    _fclf = fetch.Classifier(_y.safe_load(open(fetch.CONFIG / "taxonomy.yaml", encoding="utf-8")),
+                             _y.safe_load(open(fetch.CONFIG / "companies.yaml", encoding="utf-8")))
+    def _non_energy_dropped(title):
+        if _gx.search(title):
+            return True
+        return not _fclf.classify(title, "")[1]
+    for _t in (
+        "Start the New Year with Delicious Red Gold Canned Tomatoes from Europe in Qatar's Festive Recipes",
+        "Kick Off the New Year with Delicious Red Gold Canned Tomatoes from Europe in Festive Recipes",
+        "Kick Off the New Year with Delicious Red Gold Canned Tomatoes from Europe in Bahrain's Festive Recipes",
+        "Photos With Geiko (Geisha) Haruha in Kanazawa, Ishikawa: A Winter Keepsake in Front of a Gold Folding Screen",
+        "A New Standard of Comfort: Ford Territory Platinum Arrives to the Middle East",
+        "Chinese hotpot chain Haidilao gives US$15 million in gold rewards to employees",
+        "Goldco Study: Gold Tops Americans' Inflation Picks, but 9 in 10 Don't Own Any",
+        "American Hartford Gold Welcomes Jeff Garrett as Senior Numismatist",
+        "Gold House Labs Crosses $10M Deployment Goal in Backing the Next Generation of Asian Pacific Creatives",
+        "Nvidia Struck Gold in China With Compliance Shortcuts and Workarounds",
+        "Decision Notice - CIRO Hearing Panel issues Reasons for Decision in the matter of Jason Andrew Gold",
+        "From Evergrande to Agile, PAG digs deep for gold in distressed property sector",
+        "Silver Law Group Outlines Federal IRS Tax Rules Governing New York Personal Injury Settlements and Verdicts",
+        "Freedom Financial Holdings and The Freedom Bank of Virginia Announce Retirement of H. Jason Gold as Chairman of the Board of Directors",
+        "You can get Amex Platinum benefits for $0 as an authorized user. Here's what the $195 option adds",
+    ):
+        check(_non_energy_dropped(_t), "incidental-metal headline excluded: " + _t[:55])
+    for _t in (
+        "Barrick Gold Reports Third Quarter 2026 Results",
+        "Equinox Gold launches phased expansion at Castle Mountain",
+        "Gold Fields strikes gold at Gruyere expansion",
+        "Northern Miner digs deep for gold in Nevada exploration push",
+        "New Gold rewards shareholders with share buyback",
+        "Barrick Gold names H. Jason Gold to board of directors",
+        "U.S. Critical Gold Corp announces drilling results",
+        "Toyota invests in Australian gold exploration project",
+    ):
+        check("mining/precious" in _fclf.classify(_t, "")[1] and not _gx.search(_t),
+              "genuine precious-metals headline kept: " + _t[:55])
     sys.exit(1 if check.failed else 0)
