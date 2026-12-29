@@ -465,6 +465,12 @@ exclude_patterns:
   # "enrichment" outside nuclear/fuel-cycle context (schools, learning, data, etc.)
   - "\\benrichment\\b.{0,80}\\b(?:preschools?|schools?|students?|teachers?|curricul(?:um|a)|classrooms?|education(?:al)?|families|children|kids|learning|tutoring|admissions?|enrollment|classes|courses?)\\b"
   - "\\b(?:preschools?|schools?|students?|teachers?|curricul(?:um|a)|classrooms?|education(?:al)?|families|children|kids|learning|tutoring|admissions?|enrollment|classes|courses?)\\b.{0,80}\\benrichment\\b"
+  # packaged-food / recipe PR that borrows a metal brand name ("Red Gold Canned Tomatoes")
+  - "\\bred\\s+gold\\b[^.]{0,80}\\b(?:tomato(?:es)?|canned|tinned|recipe(?:s)?|festive|food|delicious)\\b"
+  # retail gold-dealer marketing, surveys and coin-collecting PR (not mining)
+  - "\\bgoldco\\b"
+  - "\\bamerican hartford gold\\b"
+  - "\\bnumismat\\w*\\b"
 
 # Self-learning company watchlist (data/learned_companies.json on the data branch).
 # Companies named as "Name (EXCHANGE: TICKER)" in energy press releases are remembered, and later
