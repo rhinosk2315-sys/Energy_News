@@ -1278,6 +1278,7 @@ sources:
     url: https://energynow.com/category/topics-and-technology/mergers-and-acquisitions/feed/
     require_match: false
     interval_minutes: 30
+    enabled: false    # energynow.com refuses the collector (403)
 
   # RBC Richardson Barr (headline + link only). Each tab (Upstream, Midstream, Canadian, Energy Transition)
   # is a TickerTech headline script with its own ticker list. To add a tab: open it, View Source, find the
