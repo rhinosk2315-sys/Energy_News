@@ -21,11 +21,21 @@ jobs:
   collect:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      deploy: ${{ steps.gate.outputs.deploy }}
     permissions:
       contents: write    # save headlines to the `data` branch
       actions: write     # keep the schedule from being auto-disabled
     steps:
       - uses: actions/checkout@v5
+
+      # The site reads headlines straight from the data branch, so Pages only needs redeploying when the code
+      # changes (push) or about once an hour (to refresh the bundled fallback copy). Redeploying Pages every
+      # few minutes can hit GitHub's deployment limits and leave the site stuck on an old copy.
+      - id: gate
+        run: |
+          m=$(date -u +%-M)
+          if [ "${{ github.event_name }}" = "push" ] || [ "$m" -lt 10 ]; then echo "deploy=true" >> "$GITHUB_OUTPUT"; else echo "deploy=false" >> "$GITHUB_OUTPUT"; fi
 
       - uses: actions/setup-python@v6
         with:
@@ -67,6 +77,7 @@ jobs:
           git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
 
       - name: Build site
+        if: steps.gate.outputs.deploy == 'true'
         run: |
           mkdir -p _site
           cp -r site/. _site/
@@ -76,6 +87,7 @@ jobs:
           touch _site/.nojekyll
 
       - uses: actions/upload-pages-artifact@v4
+        if: steps.gate.outputs.deploy == 'true'
         with:
           path: _site
 
@@ -87,6 +99,7 @@ jobs:
 
   deploy:
     needs: collect
+    if: needs.collect.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write
