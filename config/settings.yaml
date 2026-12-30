@@ -92,6 +92,8 @@ exclude_url_patterns:
 # Headlines matching any of these (case-insensitive) are dropped everywhere.
 # Mostly paid market-research "reports" that flood the wires.
 exclude_patterns:
+  # publisher index pages, not articles ("News from Silver Sail Entertainment")
+  - "^(?:latest )?(?:news|press releases) (?:from|by) "
   # car-enthusiast releases that mention steel
   - "\\brestomod\\w*"
   # company profile, share price and press-release index pages
